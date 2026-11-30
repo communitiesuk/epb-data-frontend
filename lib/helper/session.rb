@@ -30,11 +30,6 @@ module Helper
       download_count
     end
 
-    def self.get_opt_out_session_value(session, key)
-      opt_out_key = get_session_value(session, :opt_out)
-      opt_out_key[key]
-    end
-
     def self.is_user_authenticated?(session)
       raise Errors::AuthenticationError, "Session is not available" if session.nil?
 

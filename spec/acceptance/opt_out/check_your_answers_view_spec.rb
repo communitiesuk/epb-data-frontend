@@ -15,7 +15,6 @@ describe "Acceptance::OptOutCheckYourAnswers", type: :feature do
       allow(Helper::Session).to receive_messages(
         is_user_authenticated?: true,
         get_email_from_session: "test@email.com",
-        get_opt_out_session_value: "Some Address Detail",
       )
 
       allow(Helper::Session).to receive(:get_session_value).with(anything, anything).and_call_original
@@ -81,7 +80,6 @@ describe "Acceptance::OptOutCheckYourAnswers", type: :feature do
       before do
         allow(Helper::Session).to receive_messages(
           get_email_from_session: nil,
-          get_opt_out_session_value: nil,
         )
 
         allow(Helper::Session).to receive(:get_session_value).and_return(nil)
