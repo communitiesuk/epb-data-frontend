@@ -1,0 +1,152 @@
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-full">
+    <h1 class="govuk-heading-xl">Unique Property Reference Numbers in the EPC data</h1>
+  </div>
+</div>
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h2 class="govuk-heading-m govuk-!-padding-top-4">What is a UPRN?</h2>
+
+    <p>
+      A Unique Property Reference Number (UPRN) is a unique identifier assigned to an addressable location within Great Britain.
+      UPRNs are created and maintained through <a href="https://www.ordnancesurvey.co.uk/products/os-open-uprn">Ordnance Survey (OS)</a> and are intended to identify properties and locations consistently across different datasets.
+    </p>
+
+    <h2 class="govuk-heading-m govuk-!-padding-top-4">UPRNs in the EPC Register</h2>
+
+    <p>
+      Energy assessors can submit a UPRN when they register an EPC for a property.
+      The UPRN is selected when the assessor chooses an address for the EPC from an OS dataset. 
+      UPRNs submitted by assessors are used to identify and link EPCs that relate to the same property.
+    </p>
+
+    <p>
+      While generally accurate, UPRNs are not guaranteed to be correct, complete, unique within EPC data, or stable over time.
+      Users should not rely solely on UPRNs to identify properties or determine EPC validity. 
+    </p>
+
+    <h2 class="govuk-heading-m govuk-!-padding-top-4">How UPRNs are assigned in the EPC data</h2>
+
+    <p>
+      The UPRNs published by this service come from two sources: “Energy Assessor” or “Address Matched”.
+      The source of the UPRN can be identified using the UPRN_SOURCE field in the data publication.  
+    </p>
+
+    <p>
+      If the source is “Energy Assessor”, the published UPRN has been assigned either by the energy assessor or the EPC Register team.  
+    </p>
+
+    <p>
+      If the energy source is “Address Matched”, a UPRN was not associated with the EPC by a person.
+      Instead, a UPRN has been assigned using an address matching algorithm, which identifies the most likely UPRN for the EPC.
+    </p>
+
+    <h3 class="govuk-heading-s">Overview of the address matching algorithm</h3>
+
+    <p>
+      The address matching algorithm compares the address and postcode on the EPC to addresses held within <a href="https://www.ordnancesurvey.co.uk/products/os-ngd">Ordnance Survey National Geographic Database (OS NGD)</a>.
+      The postcode on the EPC is first used to identify possible matches from this database.
+      The algorithm then identifies the most similar address from this list of possible matches and the UPRN with most similar address is assigned to the EPC.
+    </p>
+
+    <h3 class="govuk-heading-s">Empty UPRN field </h3>
+
+    <p>
+      In some cases, there is no UPRN value.
+      This occurs when there was no UPRN associated with the EPC when it was registered, and the address matching process is either unable to identify any matches based on the postcode of the EPC or there are multiple addresses identified as possible matches with equal likelihood.
+      Rather than publishing a potentially incorrect UPRN in these cases, no value is returned. 
+    </p>
+
+    <h3 class="govuk-heading-s">Changing UPRNs</h3>
+
+    <p>
+      The UPRN associated with an EPC can change and may be updated to improve the quality of the data.
+      For example, if EPCs are found to be incorrectly linked or not linked on the Find an Energy Certificate Service, the UPRN associated with the EPCs may be updated to correct the issue, and these changes will be reflected in the data published by this service.
+    </p>
+
+    <h2 class="govuk-heading-m govuk-!-padding-top-4">Issues with UPRNs in the published EPC data</h2>
+
+    <p>
+      While UPRNs are useful for linking EPC data to a property, the UPRNs published within EPC data should not be considered a definitive source of property identity or EPC validity. 
+    </p>
+
+    <p>
+      Although a UPRN is intended to uniquely identify a property, below are two reasons why the UPRN associated with an EPC may not always be correct. 
+    </p>
+
+    <h3 class="govuk-heading-s">Address matching difficulties</h3>
+
+    <p>
+      Addresses are not always recorded correctly or consistently.
+      The address used on an EPC does not always exactly match the address recorded within the Ordnance Survey data.
+      This can make it difficult for assessors to select the correct UPRN and for the address matching algorithm to determine the correct UPRN. 
+      Non-domestic properties and flats can be particularly difficult to reliably address match. 
+      This can sometimes result in EPCs being associated with unexpected UPRNs. 
+    </p>
+
+    <p>
+      Some EPCs relate to properties that will never be assigned an Ordnance Survey UPRN. 
+    </p>
+
+    <h3 class="govuk-heading-s">New-build properties</h3>
+
+    <p>
+      For “new dwelling” EPCs, the property being assessed might not yet have had a UPRN assigned to it by Ordnance Survey when the EPC is registered. 
+    </p>
+
+    <p>
+      As a result, a UPRN may be incorrectly selected by the energy assessor, or the address matching process may identify a nearby similar address instead.
+    </p>
+
+    <h2 class="govuk-heading-m govuk-!-padding-top-4">Limitations of UPRNs in EPC data</h2>
+
+    <p>
+      <strong>The EPC service is not an authoritative address database.</strong>
+    </p>
+
+    <p>
+      UPRNs are included to help link EPCs to properties where possible, but they are dependent upon: 
+    </p>
+
+    <ul>
+      <li>information supplied when the certificate was added to the register</li>
+      <li>address records available at the time of registration</li>
+      <li>automated address matching processes.</li>
+    </ul>
+
+    <p>
+      Therefore, UPRNs published in this data set should be treated as a useful linking field rather than a guaranteed, fixed identifier. 
+    </p>
+
+    <h3 class="govuk-heading-s">Searching by UPRN</h3>
+
+    <p>
+      Due to the issues outlined above, UPRNs should not be regarded as a complete or definitive method of identifying EPCs for a particular property. 
+    </p>
+
+    <p>
+      Users should be aware that: 
+    </p>
+
+    <ul>
+      <li>some EPCs have no UPRN associated with them</li>
+      <li>some UPRNs may have been assigned incorrectly</li>
+      <li>as a result, searching by address or postcode may sometimes return more reliable results than searching solely by UPRN.</li>
+    </ul>
+
+    <h3 class="govuk-heading-s">EPC validity</h3>
+
+    <p>
+      The UPRN published within this service should not be used to determine whether an EPC is currently valid. 
+    </p>
+
+    <p>
+      The authoritative source for EPC validity is the Energy Performance of Buildings Register, which is used for the Find an Energy Certificate Service.
+      Where multiple EPCs exist for a property, the most recently registered certificate is the valid certificate under the EPC Regulations.
+    </p>
+
+  </div>
+</div>
+<div class="govuk-grid-row">
+  <%= erb :component__get_help %>
+</div>

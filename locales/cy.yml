@@ -351,6 +351,9 @@ cy:
   energy_certificate_data_apis:
     title: "Energy certificate data APIs"
 
+  unique_property_reference_numbers:
+    title: "Unique Property Reference Numbers in the EPC data"
+
   api-technical-documentation:
     overview:
       title: "Energy certificate data API documentation"
