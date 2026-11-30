@@ -1,197 +1,156 @@
 # frozen_string_literal: true
 
-describe "Acceptance::OptOutOwner", type: :feature do
+describe "Controller::OptOutController", type: :feature do
   include RSpecFrontendServiceMixin
-
-  let(:base_url) { "http://get-energy-performance-data" }
 
   it_behaves_like "an opt-out restricted path", "/opt-out/name"
   it_behaves_like "an opt-out restricted path", "/opt-out/name", method: :post
 
-  describe "get .get-energy-certificate-data.epb-frontend/opt-out/name" do
-    let(:response) { get "#{base_url}/opt-out/name" }
-
-    context "when the user is authenticated" do
+  describe "GET /opt-out/name" do
+    context "with a valid session" do
       before do
-        allow(Helper::Session).to receive_messages(
-          is_user_authenticated?: true,
-          get_email_from_session: "test@email.com",
-        )
-        allow(Helper::Session).to receive(:get_session_value).with(anything, anything).and_call_original
-        allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_owner).and_return("no")
-        allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_owner).and_return("yes")
+        get "/opt-out/name", {}, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "yes" } }
       end
 
       it "returns status 200" do
-        expect(response.status).to eq(200)
+        expect(last_response.status).to eq 200
       end
 
       it "contains the correct h1 header" do
-        expect(response.body).to have_css("h1", text: "What is your full name?")
+        expect(last_response.body).to have_css "h1", text: "What is your full name?"
       end
 
       it "has the label and input for the name" do
-        expect(response.body).to have_css("label#label_name", text: "Full name")
-        expect(response.body).to have_field("name", type: "text", count: 1)
+        expect(last_response.body).to have_field "Full name", type: "text", name: "name"
       end
 
       it "has the correct Continue button" do
-        expect(response.body).to have_button("Continue", type: "submit")
+        expect(last_response.body).to have_button "Continue", type: "submit"
       end
+    end
 
-      context "when there is already a session" do
-        before do
-          allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_name).and_return("Joe Smith")
-        end
+    context "when there is already a session" do
+      it "is pre filled with the correct name value" do
+        get "/opt-out/name", {}, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "yes", opt_out_name: "Joe Smith" } }
 
-        it "is pre filled with the correct name value" do
-          expect(response.body).to have_css("div.govuk-form-group input#name[value='Joe Smith']")
-        end
+        expect(last_response.body).to have_css "div.govuk-form-group input#name[value='Joe Smith']"
       end
+    end
 
-      context "when the session is not valid" do
-        before do
-          allow(Helper::Session).to receive_messages(
-            is_user_authenticated?: true,
-            get_email_from_session: "test@email.com",
-          )
-          allow(Helper::Session).to receive(:get_session_value).with(anything, anything).and_call_original
-          allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_owner).and_return(nil)
-          allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_occupant).and_return(nil)
-        end
+    context "when there is no owner or occupant data" do
+      it "redirects to the /opt-out page" do
+        get "/opt-out/name", {}, { "rack.session" => { email_address: "email@test.com" } }
 
-        it "redirects to the /opt-out page" do
-          expect(response.location).to eq("#{base_url}/opt-out")
-        end
+        expect(last_response.status).to eq 302
+        expect(last_response.location).to eq "http://example.org/opt-out"
       end
+    end
 
-      context "when owner is no" do
-        before do
-          allow(Helper::Session).to receive_messages(
-            is_user_authenticated?: true,
-            get_email_from_session: "test@email.com",
-          )
-          allow(Helper::Session).to receive(:get_session_value).with(anything, anything).and_call_original
-          allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_owner).and_return("no")
-          allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_occupant).and_return(nil)
-        end
+    context "when owner is no" do
+      it "redirects to the /opt-out/ineligible page" do
+        get "/opt-out/name", {}, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "no" } }
 
-        it "redirects to the /opt-out/ineligible page" do
-          expect(response.location).to eq("#{base_url}/opt-out/ineligible")
-        end
+        expect(last_response.status).to eq 302
+        expect(last_response.location).to eq "http://example.org/opt-out/ineligible"
       end
+    end
 
-      context "when owner is no and occutant is no" do
-        before do
-          allow(Helper::Session).to receive_messages(
-            is_user_authenticated?: true,
-            get_email_from_session: "test@email.com",
-          )
-          allow(Helper::Session).to receive(:get_session_value).with(anything, anything).and_call_original
-          allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_owner).and_return("no")
-          allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_occupant).and_return("no")
-        end
+    context "when owner and occutant is no" do
+      it "redirects to the /opt-out/ineligible page" do
+        get "/opt-out/name", {}, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "no", opt_out_occupant: "no" } }
 
-        it "redirects to the /opt-out/ineligible page" do
-          expect(response.location).to eq("#{base_url}/opt-out/ineligible")
-        end
+        expect(last_response.status).to eq 302
+        expect(last_response.location).to eq "http://example.org/opt-out/ineligible"
       end
     end
   end
 
-  describe "post .get-energy-certificate-data.epb-frontend/opt-out/name" do
-    before do
-      allow(Helper::Session).to receive(:get_session_value).with(anything, anything).and_call_original
-      allow(Helper::Session).to receive(:set_session_value)
+  describe "POST /opt-out/name" do
+    context "when there is a name in the input" do
+      it "redirects to the certificate-details page" do
+        post "/opt-out/name", { name: "Testy McTestFace" }, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "yes" } }
+
+        expect(last_response.status).to eq 302
+        expect(last_response.location).to include("/opt-out/certificate-details")
+        expect(last_request.env["rack.session"]["opt_out_name"]).to eq "Testy McTestFace"
+      end
+
+      it "set the name to the session" do
+        post "/opt-out/name", { name: "Testy McTestFace" }, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "yes" } }
+
+        expect(last_request.env["rack.session"]["opt_out_name"]).to eq "Testy McTestFace"
+      end
     end
 
-    context "when the user is authenticated" do
+    context "when the input is empty" do
       before do
-        allow(Helper::Session).to receive_messages(
-          is_user_authenticated?: true,
-          get_email_from_session: "test@email.com",
-        )
+        post "/opt-out/name", { name: " " }, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "yes" } }
       end
 
-      context "when there is a name in the input" do
-        let(:response) { post "#{base_url}/opt-out/name", { name: "Testy McTest" } }
-
-        it "returns status 302" do
-          expect(response.status).to eq(302)
-        end
-
-        it "redirects to the certificate-details page" do
-          expect(response.location).to include("/opt-out/certificate-details")
-        end
-
-        it "has the session value" do
-          response
-          expect(Helper::Session).to have_received(:set_session_value).with(anything, :opt_out_name, "Testy McTest")
-        end
+      it "returns status 200" do
+        expect(last_response.status).to eq 200
       end
 
-      context "when the input is empty" do
-        let(:response) { post "#{base_url}/opt-out/name", { name: " " } }
-
-        it "returns status 200" do
-          expect(response.status).to eq(200)
-        end
-
-        it "displays the error summary" do
-          expect(response.body).to have_css("div.govuk-error-summary")
-        end
-
-        it "display the selection error" do
-          expect(response.body).to have_css("p#name-error", text: /Enter your full name/)
-        end
+      it "displays the error summary" do
+        expect(last_response.body).to have_css("div.govuk-error-summary")
       end
 
-      context "when the input is longer than 255 characters empty" do
-        let(:response) { post "#{base_url}/opt-out/name", { name: "256chars" * 32 } }
+      it "display the selection error" do
+        expect(last_response.body).to have_css("p#name-error", text: /Enter your full name/)
+      end
+    end
 
-        it "returns status 200" do
-          expect(response.status).to eq(200)
-        end
-
-        it "displays the error summary" do
-          expect(response.body).to have_css("div.govuk-error-summary")
-        end
-
-        it "display the selection error" do
-          expect(response.body).to have_css("p#name-error", text: /Full name must be 255 characters or less/)
-        end
+    context "when the input is longer than 255 characters empty" do
+      before do
+        post "/opt-out/name", { name: "256chars" * 32 }, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "yes" } }
       end
 
-      context "when the input includes html tags" do
-        let(:response) { post "#{base_url}/opt-out/name", { name: "<h1>Testy McTest</h1>" } }
-
-        it "returns status 200" do
-          expect(response.status).to eq(200)
-        end
-
-        it "displays the error summary" do
-          expect(response.body).to have_css("div.govuk-error-summary")
-        end
-
-        it "displays the invalid text error" do
-          expect(response.body).to have_css("p#name-error", text: /Invalid text/)
-        end
+      it "returns status 200" do
+        expect(last_response.status).to eq 200
       end
 
-      context "when the input includes incomplete tags" do
-        let(:response) { post "#{base_url}/opt-out/name", { name: "<img src=http://cataas.com/cat" } }
+      it "displays the error summary" do
+        expect(last_response.body).to have_css "div.govuk-error-summary"
+      end
 
-        it "returns status 200" do
-          expect(response.status).to eq(200)
-        end
+      it "display the selection error" do
+        expect(last_response.body).to have_css "p#name-error", text: /Full name must be 255 characters or less/
+      end
+    end
 
-        it "displays the error summary" do
-          expect(response.body).to have_css("div.govuk-error-summary")
-        end
+    context "when the input includes html tags" do
+      before do
+        post "/opt-out/name", { name: "<h1>Testy McTest</h1>" }, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "yes" } }
+      end
 
-        it "displays the invalid text error" do
-          expect(response.body).to have_css("p#name-error", text: /Invalid text/)
-        end
+      it "returns status 200" do
+        expect(last_response.status).to eq(200)
+      end
+
+      it "displays the error summary" do
+        expect(last_response.body).to have_css "div.govuk-error-summary"
+      end
+
+      it "displays the invalid text error" do
+        expect(last_response.body).to have_css "p#name-error", text: /Invalid text/
+      end
+    end
+
+    context "when the input includes incomplete tags" do
+      before do
+        post "/opt-out/name", { name: "<img src=http://cataas.com/cat" }, { "rack.session" => { email_address: "email@test.com", opt_out_owner: "yes" } }
+      end
+
+      it "returns status 200" do
+        expect(last_response.status).to eq 200
+      end
+
+      it "displays the error summary" do
+        expect(last_response.body).to have_css "div.govuk-error-summary"
+      end
+
+      it "displays the invalid text error" do
+        expect(last_response.body).to have_css "p#name-error", text: /Invalid text/
       end
     end
   end

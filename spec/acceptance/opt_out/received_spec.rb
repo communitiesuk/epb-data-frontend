@@ -1,74 +1,69 @@
 # frozen_string_literal: true
 
-describe "Acceptance::OptOutReceived", type: :feature do
+describe "Controller::OptOutController", type: :feature do
   include RSpecFrontendServiceMixin
-
-  let(:base_url) { "http://get-energy-performance-data" }
 
   it_behaves_like "an opt-out restricted path", "/opt-out/received"
 
-  describe "get .get-energy-certificate-data.epb-frontend/opt-out/received" do
-    let(:response) { get "#{base_url}/opt-out/received" }
-
+  describe "GET /opt-out/received" do
     context "when the user is authenticated" do
+      let(:session) do
+        {
+          email_address: "test@email.com",
+          opt_out_incorrect_epc: "yes",
+          opt_out_advised_epc: "yes",
+          opt_out_other_reason: "yes",
+          opt_out_name: "Testy McTestFace",
+          opt_out_owner: "no",
+          opt_out_occupant: "yes",
+          opt_out_certificate_number: "1234-4567-1234-4567-1234",
+          opt_out_address_line1: "123 Fake Street",
+          opt_out_address_line2: "",
+          opt_out_address_town: "London",
+          opt_out_address_postcode: "TE57 1NG",
+          opt_out_submitted: true,
+        }
+      end
+
       before do
-        allow(Helper::Session).to receive_messages(
-          is_user_authenticated?: true,
-          get_email_from_session: "test@email.com",
-          delete_session_key: nil,
-        )
-        allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_submitted).and_return(true)
+        get "/opt-out/received", {}, { "rack.session" => session }
       end
 
       it "returns status 200" do
-        expect(response.status).to eq(200)
+        expect(last_response.status).to eq(200)
       end
 
       it "displays the title as expected" do
-        expect(response.body).to have_css("div.govuk-panel--confirmation h1.govuk-panel__title", text: "Request received")
+        expect(last_response.body).to have_css("div.govuk-panel--confirmation h1.govuk-panel__title", text: "Request received")
       end
 
       it "displays the sub heading as expected" do
-        expect(response.body).to have_css("h2", text: "What happens next")
+        expect(last_response.body).to have_css("h2", text: "What happens next")
       end
 
       it "clears the opt-out session data" do
-        response
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_owner)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_occupant)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_name)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_certificate_number)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_address_line1)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_address_line2)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_address_town)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_address_postcode)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_incorrect_epc)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_advised_epc)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_other_reason)
-        expect(Helper::Session).to have_received(:delete_session_key).with(anything, :opt_out_submitted)
+        expect(last_request.env["rack.session"]["email_address"]).to eq "test@email.com"
+        expect(last_request.env["rack.session"]["opt_out_owner"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_occupant"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_name"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_certificate_number"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_address_line1"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_address_line2"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_address_town"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_address_postcode"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_incorrect_epc"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_advised_epc"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_other_reason"]).to be_nil
+        expect(last_request.env["rack.session"]["opt_out_submitted"]).to be_nil
       end
     end
 
     context "when visited without first submitting the data" do
-      before do
-        allow(Helper::Session).to receive_messages(
-          is_user_authenticated?: true,
-          get_email_from_session: "test@email.com",
-          delete_session_key: nil,
-        )
-        allow(Helper::Session).to receive(:get_session_value).with(anything, :opt_out_submitted).and_return(nil)
-      end
-
       it "redirects to the check your answers page" do
-        expect(response.status).to eq 302
-        expect(response.location).to eq "#{base_url}/opt-out/check-your-answers"
-      end
-    end
+        get "/opt-out/received", {}, { "rack.session" => { email_address: "test@email.com" } }
 
-    context "when the user is not authenticated" do
-      it "redirects to the login page" do
-        expect(response.status).to eq 302
-        expect(response.location).to eq "#{base_url}/login?referer=opt-out"
+        expect(last_response.status).to eq 302
+        expect(last_response.location).to eq "http://example.org/opt-out/check-your-answers"
       end
     end
   end
