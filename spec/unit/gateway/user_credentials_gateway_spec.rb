@@ -17,7 +17,7 @@ describe Gateway::UserCredentialsGateway do
   let(:bearer) { "abcdefghijklmnopqrstuv" }
   let(:table_name_v2) { ENV.fetch("EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME", "test_users_table_v2") }
   let(:encrypted_email) { "encrypted-email" }
-  let(:created_at) { "2026-07-26 11:45:30 UTC" }
+  let(:created_at) { "2026-07-26T11:45:30Z" }
 
   let(:profile_response) do
     {
@@ -75,6 +75,7 @@ describe Gateway::UserCredentialsGateway do
             "CreatedAt" => { s: created_at },
             "EmailAddress" => { s: encrypted_email },
             "OptOut" => { bool: false },
+            "LastSignedInAt" => { s: created_at },
           } },
         })
 
@@ -131,6 +132,39 @@ describe Gateway::UserCredentialsGateway do
             "CreatedAt" => { s: created_at },
             "EmailAddress" => { s: encrypted_email },
             "OptOut" => { bool: false },
+            "LastSignedInAt" => { s: Time.now.iso8601 },
+          } },
+        })
+      end
+    end
+
+    context "with a created at date that is not ISO8601" do
+      before do
+        dynamo_db_client.stub_responses(:get_item, [
+          {
+            item: profile_response.merge(
+              "Attributes" => {
+                "CreatedAt" => Time.parse(created_at).to_s,
+              },
+            ),
+          },
+        ])
+      end
+
+      it "upgrades the created at timestamp if not in an iso format" do
+        gateway.update_user_email(user_id: user_id, email: email)
+
+        put_requests = dynamo_db_client.api_requests.select { |req| req[:operation_name] == :put_item }
+
+        expect(put_requests[0][:params][:item]).to eq({
+          "UserId" => { s: user_id },
+          "Type" => { s: "PROFILE" },
+          "GSI1_PK" => { s: "ONELOGIN##{sub_id}" },
+          "Attributes" => { m: {
+            "CreatedAt" => { s: created_at },
+            "EmailAddress" => { s: encrypted_email },
+            "OptOut" => { bool: false },
+            "LastSignedInAt" => { s: Time.now.iso8601 },
           } },
         })
       end

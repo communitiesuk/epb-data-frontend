@@ -14,7 +14,7 @@ module Gateway
       user_id = SecureRandom.uuid
       encrypted_email = @kms_gateway.encrypt(email)
       bearer_token = SecureRandom.alphanumeric(22)
-      created_at = Time.now.to_s
+      created_at = Time.now.iso8601
 
       profile_row = {
         "UserId" => user_id,
@@ -24,6 +24,7 @@ module Gateway
           "CreatedAt" => created_at,
           "EmailAddress" => encrypted_email,
           "OptOut" => false,
+          "LastSignedInAt" => created_at,
         },
       }
 
@@ -63,8 +64,10 @@ module Gateway
       raise Errors::UserMissing unless user
 
       encrypted_email = @kms_gateway.encrypt(email)
+      user["Attributes"].merge!("CreatedAt" => Time.parse(user["Attributes"]["CreatedAt"]).iso8601) if user["Attributes"]["CreatedAt"]
       user["Attributes"].merge!("EmailAddress" => encrypted_email)
-      user["Attributes"].merge!("OptOut" => false) if user["Attributes"].fetch("OptOut", nil).nil?
+      user["Attributes"].merge!("OptOut" => false) if user["Attributes"]["OptOut"].nil?
+      user["Attributes"].merge!("LastSignedInAt" => Time.now.iso8601)
 
       @table_v2.put_item(
         item: user,
@@ -100,7 +103,7 @@ module Gateway
     end
 
     def add_bearer_token(user_id:)
-      created_at = Time.now.to_s
+      created_at = Time.now.iso8601
       bearer_token = SecureRandom.alphanumeric(22)
 
       bearer_row = {
