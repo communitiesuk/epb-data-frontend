@@ -88,10 +88,6 @@ describe "Acceptance::FilterProperties", type: :feature do
         Timecop.freeze(Time.utc(2025, 4, 1))
       end
 
-      after do
-        Timecop.return
-      end
-
       it "returns status 200" do
         expect(response.status).to eq(200)
       end

@@ -31,10 +31,6 @@ describe Helper::Onelogin, type: :helper do
       Timecop.freeze(Time.utc(2026, 6, 1))
     end
 
-    after do
-      Timecop.return
-    end
-
     it "returns a valid jwt assertion body" do
       jti = "test_jti"
       result = helper.get_jwt_assertion_body(client_id, aud, jti)

@@ -197,10 +197,6 @@ describe "Acceptance::Login", type: :feature do
         Timecop.freeze(Time.utc(2025, 6, 25, 12, 0, 0))
       end
 
-      after do
-        Timecop.return
-      end
-
       context "when id token is valid" do
         before do
           allow(Helper::Session).to receive(:get_session_value).and_call_original

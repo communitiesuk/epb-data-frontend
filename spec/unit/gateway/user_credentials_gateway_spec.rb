@@ -56,10 +56,6 @@ describe Gateway::UserCredentialsGateway do
         allow(kms_gateway).to receive(:encrypt).with(email).and_return(encrypted_email)
       end
 
-      after do
-        Timecop.return
-      end
-
       it "inserts the user and returns the userId" do
         expect(gateway.insert_user(one_login_sub: sub_id, email: email)).to eq(user_id)
 
@@ -250,10 +246,6 @@ describe Gateway::UserCredentialsGateway do
     before do
       Timecop.freeze(frozen_time)
       allow(SecureRandom).to receive(:alphanumeric).with(22).and_return(bearer)
-    end
-
-    after do
-      Timecop.return
     end
 
     it "adds a new bearer token row and returns the token" do

@@ -21,10 +21,6 @@ describe ViewModels::FilterProperties do
       Timecop.freeze(Time.utc(2026, 5, 4))
     end
 
-    after do
-      Timecop.return
-    end
-
     context "when returning a list of years" do
       it "the first will be 2008" do
         expect(view_model.years.first).to eq "2008"
@@ -176,10 +172,6 @@ describe ViewModels::FilterProperties do
       Timecop.freeze(Time.utc(2026, 6, 1))
     end
 
-    after do
-      Timecop.return
-    end
-
     context "when the current month is June" do
       it "returns May" do
         expect(view_model.previous_month).to eq("May")
@@ -226,10 +218,6 @@ describe ViewModels::FilterProperties do
   describe "#is_valid_date?" do
     before do
       Timecop.freeze(Time.utc(2025, 6, 15))
-    end
-
-    after do
-      Timecop.return
     end
 
     context "when the valid dates are passed?" do
