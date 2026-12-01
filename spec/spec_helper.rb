@@ -148,7 +148,6 @@ RSpec.configure do |config|
 
   config.before { I18n.locale = I18n.default_locale }
   config.before { OauthStub.token }
-  config.after { Capybara.reset_sessions! }
 end
 
 RSpec::Matchers.define(:redirect_to) do |path|
@@ -204,6 +203,8 @@ RSpec.configure do |config|
       Process.wait(@process_id)
     end
   end
+
+  config.before(:each, :journey) { Capybara.reset_sessions! }
 end
 
 Dir[File.join(__dir__, "{shared_examples,shared_context}/**/*.rb")].each { require it }
