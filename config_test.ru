@@ -17,6 +17,7 @@ require "net/http"
 require "zeitwerk"
 require "webmock"
 require "active_support"
+require "active_support/core_ext"
 require "webmock/rspec"
 require "aws-sdk-dynamodb"
 

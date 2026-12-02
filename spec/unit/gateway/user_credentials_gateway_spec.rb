@@ -65,17 +65,21 @@ describe Gateway::UserCredentialsGateway do
 
         expect(transact_items.count).to eq(2)
 
+        expires_at = (Date.current + 5.years).to_time.to_i
+        iso_now = Time.now.iso8601
+
         # Profile Row
         expect(transact_items[0][:put][:table_name]).to eq(table_name_v2)
         expect(transact_items[0][:put][:item]).to eq({
           "UserId" => { s: user_id },
           "Type" => { s: "PROFILE" },
           "GSI1_PK" => { s: "ONELOGIN##{sub_id}" },
+          "ExpiresAt" => { n: expires_at.to_s },
           "Attributes" => { m: {
-            "CreatedAt" => { s: created_at },
+            "CreatedAt" => { s: iso_now },
             "EmailAddress" => { s: encrypted_email },
             "OptOut" => { bool: false },
-            "LastSignedInAt" => { s: created_at },
+            "LastSignedInAt" => { s: iso_now },
           } },
         })
 
@@ -85,8 +89,9 @@ describe Gateway::UserCredentialsGateway do
           "UserId" => { s: user_id },
           "Type" => { s: "TOKEN##{bearer}" },
           "GSI1_PK" => { s: "TOKEN##{bearer}" },
+          "ExpiresAt" => { n: expires_at.to_s },
           "Attributes" => { m: {
-            "CreatedAt" => { s: created_at },
+            "CreatedAt" => { s: iso_now },
           } },
         })
       end
@@ -103,70 +108,33 @@ describe Gateway::UserCredentialsGateway do
       allow(kms_gateway).to receive(:encrypt).with(email).and_return(encrypted_email)
     end
 
-    context "when the user is missing the EmailAddress and OptOut information" do
-      before do
-        dynamo_db_client.stub_responses(:get_item, [
-          {
-            item: profile_response.merge(
-              "Attributes" => {
-                "CreatedAt" => created_at,
-              },
-            ),
-          },
-        ])
-      end
-
-      it "updates the email and optout in the user credentials table" do
+    context "when the user exists" do
+      it "updates the email and expiration dates" do
         gateway.update_user_email(user_id: user_id, email: email)
 
-        put_requests = dynamo_db_client.api_requests.select { |req| req[:operation_name] == :put_item }
-
-        expect(put_requests.count).to eq(1)
-
-        expect(put_requests[0][:params][:table_name]).to eq(table_name_v2)
-        expect(put_requests[0][:params][:item]).to eq({
-          "UserId" => { s: user_id },
-          "Type" => { s: "PROFILE" },
-          "GSI1_PK" => { s: "ONELOGIN##{sub_id}" },
-          "Attributes" => { m: {
-            "CreatedAt" => { s: created_at },
-            "EmailAddress" => { s: encrypted_email },
-            "OptOut" => { bool: false },
-            "LastSignedInAt" => { s: Time.now.iso8601 },
-          } },
-        })
+        expect(dynamo_db_client.api_requests.pluck(:operation_name, :params)).to include(
+          [:update_item,
+           { key: { "UserId" => { s: user_id }, "Type" => { s: "PROFILE" } },
+             update_expression: "SET ExpiresAt = :expires_at, #attributes.#last_signed_in_at = :now, #attributes.#email_address = :encrypted_email",
+             condition_expression: "attribute_exists(UserId)",
+             expression_attribute_names: { "#attributes" => "Attributes", "#email_address" => "EmailAddress", "#last_signed_in_at" => "LastSignedInAt" },
+             expression_attribute_values: {
+               ":encrypted_email" => { s: "encrypted-email" },
+               ":expires_at" => { n: (Date.current + 5.years).to_time.to_i.to_s },
+               ":now" => { s: Time.now.iso8601 },
+             },
+             table_name: "test_users_v2_table" }],
+        )
       end
     end
 
-    context "with a created at date that is not ISO8601" do
-      before do
-        dynamo_db_client.stub_responses(:get_item, [
-          {
-            item: profile_response.merge(
-              "Attributes" => {
-                "CreatedAt" => Time.parse(created_at).to_s,
-              },
-            ),
-          },
-        ])
-      end
+    context "when the row does not exist" do
+      it "raises a ConditionalCheckFailedException error" do
+        dynamo_db_client.stub_responses(:update_item, "ConditionalCheckFailedException")
 
-      it "upgrades the created at timestamp if not in an iso format" do
-        gateway.update_user_email(user_id: user_id, email: email)
-
-        put_requests = dynamo_db_client.api_requests.select { |req| req[:operation_name] == :put_item }
-
-        expect(put_requests[0][:params][:item]).to eq({
-          "UserId" => { s: user_id },
-          "Type" => { s: "PROFILE" },
-          "GSI1_PK" => { s: "ONELOGIN##{sub_id}" },
-          "Attributes" => { m: {
-            "CreatedAt" => { s: created_at },
-            "EmailAddress" => { s: encrypted_email },
-            "OptOut" => { bool: false },
-            "LastSignedInAt" => { s: Time.now.iso8601 },
-          } },
-        })
+        expect {
+          gateway.update_user_email(user_id: user_id, email: email)
+        }.to raise_error Aws::DynamoDB::Errors::ConditionalCheckFailedException
       end
     end
   end
@@ -284,6 +252,7 @@ describe Gateway::UserCredentialsGateway do
 
     it "adds a new bearer token row and returns the token" do
       result = gateway.add_bearer_token(user_id: user_id)
+
       expect(result).to eq(bearer)
 
       put_requests = dynamo_db_client.api_requests.select { |req| req[:operation_name] == :put_item }
@@ -294,8 +263,9 @@ describe Gateway::UserCredentialsGateway do
         "UserId" => { s: user_id },
         "Type" => { s: "TOKEN##{bearer}" },
         "GSI1_PK" => { s: "TOKEN##{bearer}" },
+        "ExpiresAt" => { n: (Date.current + 5.years).to_time.to_i.to_s },
         "Attributes" => { m: {
-          "CreatedAt" => { s: created_at },
+          "CreatedAt" => { s: Time.now.iso8601 },
         } },
       })
     end
