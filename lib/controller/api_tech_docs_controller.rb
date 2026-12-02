@@ -29,7 +29,6 @@ module Controller
       erb :'api_tech_docs/search_certificates'
     end
 
-    # Old per-assessment-type search pages have been consolidated into a single page.
     get "/api-technical-documentation/search-certificates/:type" do
       redirect "/api-technical-documentation/search-certificates##{params['type']}", 301
     end
@@ -41,7 +40,6 @@ module Controller
       erb :'api_tech_docs/deltas'
     end
 
-    # Superseded by /search-certificates-changed, kept as a redirect for old links.
     get "/api-technical-documentation/deltas" do
       redirect "/api-technical-documentation/search-certificates-changed", 301
     end
@@ -55,7 +53,6 @@ module Controller
       erb :'api_tech_docs/download_combined_files'
     end
 
-    # The non-domestic and display download pages have been combined with the domestic download page.
     get "/api-technical-documentation/download/non-domestic" do
       redirect "/api-technical-documentation/download/domestic", 301
     end
@@ -73,14 +70,10 @@ module Controller
       erb :'api_tech_docs/download_combined_files'
     end
 
-    # The display recommendations download page has been combined with the non-domestic
-    # recommendations download page.
     get "/api-technical-documentation/download/display-recommendations" do
       redirect "/api-technical-documentation/download/non-domestic-recommendations", 301
     end
 
-    # Old per-file-type download and download-info pages have been consolidated into
-    # a single page per asset type, with the file type shown as a section on that page.
     get "/api-technical-documentation/download/:title/:file_type" do
       canonical_title = ViewModels::ApiTechDocs.canonical_download_title(params["title"])
       page_title = ViewModels::ApiTechDocs.combined_download_page_title(canonical_title)

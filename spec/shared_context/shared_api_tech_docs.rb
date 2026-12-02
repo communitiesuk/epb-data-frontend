@@ -47,4 +47,3 @@ shared_context "when viewing api tech docs" do
     }
   end
 end
-
