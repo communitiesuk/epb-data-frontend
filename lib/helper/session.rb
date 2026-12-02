@@ -16,10 +16,6 @@ module Helper
       session.delete(key) if exists?(session, key)
     end
 
-    def self.clear_session(session)
-      session.clear
-    end
-
     def self.get_email_from_session(session)
       email = get_session_value(session, :email_address)
       raise Errors::SessionEmailError unless email
@@ -32,11 +28,6 @@ module Helper
       raise Errors::MissingDownloadCount unless download_count
 
       download_count
-    end
-
-    def self.get_opt_out_session_value(session, key)
-      opt_out_key = get_session_value(session, :opt_out)
-      opt_out_key[key]
     end
 
     def self.is_user_authenticated?(session)

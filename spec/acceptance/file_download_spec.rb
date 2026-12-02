@@ -1,11 +1,16 @@
+# frozen_string_literal: true
+
 describe "Acceptance::FileDownload", type: :feature do
   include RSpecFrontendServiceMixin
 
-  before do
-    allow(Helper::Session).to receive(:is_user_authenticated?).and_return(true)
-  end
+  it_behaves_like "an api restricted path", "/download"
+  it_behaves_like "an api restricted path", "/download/all"
 
   describe "get .get-energy-certificate-data.epb-frontend/download" do
+    before do
+      allow(Helper::Session).to receive(:is_user_authenticated?).and_return(true).once
+    end
+
     let(:local_host) do
       "http://get-energy-performance-data/download"
     end
@@ -29,7 +34,7 @@ describe "Acceptance::FileDownload", type: :feature do
     end
 
     context "when user is not authenticated" do
-      before { allow(Helper::Session).to receive(:is_user_authenticated?).and_raise(Errors::AuthenticationError, "User is not authenticated") }
+      before { allow(Helper::Session).to receive(:is_user_authenticated?).and_raise(Errors::AuthenticationError, "User is not authenticated").once }
 
       it "redirects to the OneLogin login page with the original download referer" do
         expect(response).to be_redirect
@@ -77,6 +82,10 @@ describe "Acceptance::FileDownload", type: :feature do
   end
 
   describe "get .get-energy-certificate-data.epb-frontend/download/all" do
+    before do
+      allow(Helper::Session).to receive(:is_user_authenticated?).and_return(true).once
+    end
+
     let(:local_host) do
       "http://get-energy-performance-data/download/all"
     end
@@ -94,7 +103,7 @@ describe "Acceptance::FileDownload", type: :feature do
     end
 
     context "when user is authenticated" do
-      before { allow(Helper::Session).to receive(:is_user_authenticated?).and_return(true) }
+      before { allow(Helper::Session).to receive(:is_user_authenticated?).and_return(true).once }
 
       it "returns the redirect status" do
         expect(response.status).to eq(302)

@@ -4,11 +4,6 @@ describe "Journey::CookiesOnOurService", :journey, type: :feature do
   let(:analytics_script_host) { "https://www.googletagmanager.com/" }
   let(:banner_title) { "Cookies on Get energy performance of buildings data" }
 
-  before do
-    # Clear the cookies
-    Capybara.reset_sessions!
-  end
-
   it "shows a user as opted into cookies by default" do
     visit "/cookies"
     within_fieldset "Cookies on our service" do

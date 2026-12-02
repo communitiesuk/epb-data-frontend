@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 describe "Acceptance::FilterProperties", type: :feature do
   include RSpecFrontendServiceMixin
 
@@ -57,6 +59,9 @@ describe "Acceptance::FilterProperties", type: :feature do
     ENV["STAGE"] = original_stage
   end
 
+  it_behaves_like "an api restricted path", "/filter-properties"
+  it_behaves_like "an api restricted path", "/filter-properties", method: :post
+
   describe "post .get-energy-certificate-data.epb-frontend/filter-properties" do
     let(:response) { post "#{request_url}?property_type=domestic" }
 
@@ -83,10 +88,6 @@ describe "Acceptance::FilterProperties", type: :feature do
         Timecop.freeze(Time.utc(2025, 4, 1))
       end
 
-      after do
-        Timecop.return
-      end
-
       it "returns status 200" do
         expect(response.status).to eq(200)
       end
@@ -100,7 +101,7 @@ describe "Acceptance::FilterProperties", type: :feature do
       end
 
       it "shows the correct header for domestic" do
-        expect(response.body).to have_selector("h1", text: "Energy Performance Certificates")
+        expect(response.body).to have_css("h1", text: "Energy Performance Certificates")
       end
 
       it "displays the title the same as the main header value" do
@@ -112,7 +113,7 @@ describe "Acceptance::FilterProperties", type: :feature do
 
         property_types.each do |property_type|
           response = get "#{request_url}?property_type=#{property_type}"
-          expect(response.body).not_to have_css("#eff-rating-section.govuk-accordion__section")
+          expect(response.body).to have_no_css("#eff-rating-section.govuk-accordion__section")
         end
       end
 
@@ -156,8 +157,6 @@ describe "Acceptance::FilterProperties", type: :feature do
 
       context "when the user is not authenticated" do
         before { allow(Helper::Session).to receive(:is_user_authenticated?).and_raise(Errors::AuthenticationError, "User is not authenticated") }
-
-        after { allow(Helper::Session).to receive(:is_user_authenticated?).and_return(true) }
 
         it "redirects to the login page" do
           expect(response.status).to eq(302)
@@ -229,8 +228,8 @@ describe "Acceptance::FilterProperties", type: :feature do
         end
 
         it "does not display an error message" do
-          expect(valid_response.body).not_to have_text "govuk-form-group--error"
-          expect(valid_response.body).not_to have_text "govuk-error-message"
+          expect(valid_response.body).to have_no_text "govuk-form-group--error"
+          expect(valid_response.body).to have_no_text "govuk-error-message"
         end
       end
 
@@ -458,7 +457,7 @@ describe "Acceptance::FilterProperties", type: :feature do
 
       context "when no data is found for the selected filters" do
         before do
-          allow(get_download_size_use_case).to receive(:execute).and_raise(Errors::FilteredDataNotFound)
+          allow(get_download_size_use_case).to receive(:execute).and_return(0)
         end
 
         it "returns status 400" do
@@ -469,6 +468,84 @@ describe "Acceptance::FilterProperties", type: :feature do
           expect(valid_response.body).to have_css("div.govuk-error-summary h2.govuk-error-summary__title", text: "There is a problem")
           expect(valid_response.body).to have_css("div.govuk-error-summary__body ul.govuk-list li:first a", text: "No certificates were found. Try different filters.")
           expect(valid_response.body).to have_link("No certificates were found. Try different filters.", href: "#filter-properties-header")
+        end
+      end
+
+      context "with a council filter" do
+        let(:valid_response) { post "#{request_url}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}", { "local-authority[]" => "xxx", "area-type" => "local-authority" } }
+
+        before do
+          allow(get_download_size_use_case).to receive(:execute).and_return(0)
+          allow(send_sns_use_case).to receive(:execute)
+        end
+
+        it "returns status 400" do
+          expect(valid_response.status).to eq(400)
+        end
+
+        it "requests the download size with the council filter" do
+          valid_response
+          expect(get_download_size_use_case).to have_received(:execute).with({
+            constituency: nil,
+            council: %w[xxx],
+            date_end: "2025-02-28",
+            date_start: "2023-01-01",
+            eff_rating: %w[A B],
+            postcode: nil,
+            property_type: "domestic",
+          })
+        end
+      end
+
+      context "with a select all council filter" do
+        let(:valid_response) { post "#{request_url}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}", { "local-authority[]" => "Select all", "area-type" => "local-authority" } }
+
+        before do
+          allow(get_download_size_use_case).to receive(:execute).and_return(0)
+          allow(send_sns_use_case).to receive(:execute)
+        end
+
+        it "returns status 400" do
+          expect(valid_response.status).to eq(400)
+        end
+
+        it "requests the download size with the council filter" do
+          valid_response
+          expect(get_download_size_use_case).to have_received(:execute).with({
+            constituency: nil,
+            council: nil,
+            date_end: "2025-02-28",
+            date_start: "2023-01-01",
+            eff_rating: %w[A B],
+            postcode: nil,
+            property_type: "domestic",
+          })
+        end
+      end
+
+      context "with a constituency filter" do
+        let(:valid_response) { post "#{request_url}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}", { "parliamentary-constituency[]" => "xxx", "area-type" => "parliamentary-constituency" } }
+
+        before do
+          allow(get_download_size_use_case).to receive(:execute).and_return(0)
+          allow(send_sns_use_case).to receive(:execute)
+        end
+
+        it "returns status 400" do
+          expect(valid_response.status).to eq(400)
+        end
+
+        it "requests the download size with the council filter" do
+          valid_response
+          expect(get_download_size_use_case).to have_received(:execute).with({
+            constituency: %w[xxx],
+            council: nil,
+            date_end: "2025-02-28",
+            date_start: "2023-01-01",
+            eff_rating: %w[A B],
+            postcode: nil,
+            property_type: "domestic",
+          })
         end
       end
     end

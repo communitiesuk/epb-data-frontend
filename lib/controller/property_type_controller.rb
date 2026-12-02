@@ -1,17 +1,15 @@
 module Controller
   class PropertyTypeController < Controller::BaseController
-    get "/type-of-properties" do
+    get "/type-of-properties", api_authentication: true do
       status 200
       @errors = {}
       @back_link_href = "/data-access-options"
       @page_title = page_title
 
       erb :type_of_properties
-    rescue StandardError => e
-      server_error(e)
     end
 
-    post "/type-of-properties" do
+    post "/type-of-properties", api_authentication: true do
       @errors = {}
       @error_form_ids = []
       if property_type_valid?(params["property_type"])

@@ -86,8 +86,14 @@ module Controller
       valid_user_info = user_info != {}
 
       erb :'guidance_pages/energy_certificate_data_apis', locals: { valid_user_info:, user_info: }
-    rescue StandardError => e
-      server_error(e)
+    end
+
+    get "/guidance/unique-property-reference-numbers" do
+      @back_link_href = request.referer || "/"
+      @hide_guidance_text = true
+      @page_title = "#{t('unique_property_reference_numbers.title')} – #{t('layout.body.govuk')}"
+
+      erb :'guidance_pages/unique_property_reference_numbers'
     end
   end
 end

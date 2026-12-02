@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "../shared_context/shared_journey_context"
-require_relative "../shared_examples/shared_error"
-
 describe "Journey::SelectPropertyType", :journey, type: :feature do
   include_context "when setting up journey tests"
 
@@ -20,7 +17,7 @@ describe "Journey::SelectPropertyType", :journey, type: :feature do
       end
 
       it "shows the correct header for the filter property page" do
-        expect(page).to have_selector("h1", text: "Domestic Energy Performance Certificates")
+        expect(page).to have_css("h1", text: "Domestic Energy Performance Certificates")
       end
 
       it "passes the property type in the query string" do
@@ -39,7 +36,7 @@ describe "Journey::SelectPropertyType", :journey, type: :feature do
       end
 
       it "shows the correct header for the filter property page" do
-        expect(page).to have_selector("h1", text: "Non-domestic Energy Performance Certificates")
+        expect(page).to have_css("h1", text: "Non-domestic Energy Performance Certificates")
       end
 
       it "passes the property type in the query string" do
@@ -58,7 +55,7 @@ describe "Journey::SelectPropertyType", :journey, type: :feature do
       end
 
       it "shows the correct header for the filter property page" do
-        expect(page).to have_selector("h1", text: "Display Energy Certificates")
+        expect(page).to have_css("h1", text: "Display Energy Certificates")
       end
 
       it "passes the property type in the query string" do

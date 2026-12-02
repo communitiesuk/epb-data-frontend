@@ -36,10 +36,6 @@ describe UseCase::RequestOneloginToken do
     allow(SecureRandom).to receive(:hex).with(16).and_return("mockedhexvalue1234567890")
   end
 
-  after do
-    Timecop.return
-  end
-
   describe "#execute" do
     context "when executed" do
       before do

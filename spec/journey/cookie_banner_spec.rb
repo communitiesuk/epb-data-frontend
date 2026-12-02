@@ -6,11 +6,6 @@ describe "Journey::CookieBanner", :journey, type: :feature do
   let(:banner_reject) { "You’ve rejected analytics cookies" }
   let(:analytics_script_host) { "https://www.googletagmanager.com/" }
 
-  before do
-    # Clear the cookies
-    Capybara.reset_sessions!
-  end
-
   it "opts into analytics cookies by default" do
     visit "/"
     expect(page).to have_css %(script[src^="#{analytics_script_host}"]), visible: :all

@@ -1,5 +1,3 @@
-require_relative "../shared_context/shared_api_tech_docs"
-
 describe "Acceptance::ApiTechnicalDocumentation", type: :feature do
   include RSpecFrontendServiceMixin
 
@@ -216,6 +214,27 @@ describe "Acceptance::ApiTechnicalDocumentation", type: :feature do
           expect(response.status).to eq(301)
           expect(response.headers["location"]).to end_with(new_location)
         end
+    context "when requesting the deltas page" do
+      let(:response) { get "#{base_url}#{path}/deltas" }
+
+      it "returns status 200" do
+        expect(response.status).to eq(200)
+      end
+
+      it "displays the download link header" do
+        expect(response.body).to have_css("h1", text: "Search for certificates that have changed")
+      end
+    end
+
+    context "when requesting the fetch certificate data page" do
+      let(:response) { get "#{base_url}#{path}/fetch-certificate-data" }
+
+      it "returns status 200" do
+        expect(response.status).to eq(200)
+      end
+
+      it "displays the download link header" do
+        expect(response.body).to have_css("h1", text: "Fetch certificate data")
       end
     end
   end
