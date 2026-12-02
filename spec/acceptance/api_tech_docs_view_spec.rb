@@ -121,7 +121,7 @@ describe "Acceptance::ApiTechnicalDocumentation", type: :feature do
           response = get "#{base_url}#{path}/download/non-domestic-recommendations"
           expect(response.body).to have_css("h2", text: "Download the JSON file")
           expect(response.body).to have_css("h2", text: "Fetch information about the JSON file")
-          expect(response.body).not_to have_css("h2", text: "Download the CSV file")
+          expect(response.body).to have_no_css("h2", text: "Download the CSV file")
           expect(response.body).to have_css("h3", text: "Method")
           expect(response.body).to have_css("h3", text: "Response")
           expect(response.body).to have_css("h3", text: "Example")
@@ -214,8 +214,11 @@ describe "Acceptance::ApiTechnicalDocumentation", type: :feature do
           expect(response.status).to eq(301)
           expect(response.headers["location"]).to end_with(new_location)
         end
+      end
+    end
+
     context "when requesting the deltas page" do
-      let(:response) { get "#{base_url}#{path}/deltas" }
+      let(:response) { get "#{base_url}#{path}/search-certificates-changed" }
 
       it "returns status 200" do
         expect(response.status).to eq(200)
