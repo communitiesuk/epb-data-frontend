@@ -33,6 +33,43 @@ describe "Acceptance::SignOut", type: :feature do
     end
   end
 
+  describe "POST /sign-out" do
+    let(:id_token) do
+      "eyJhbGciOiJSUzI1NiIsImtpZCI6IjFlOWdkazcifQ.ewogImlzcyI6ICJodHRwOi8vc2VydmVyLmV4YW1wbGUuY29tIiwKICJzdWIiOiAiMjQ4Mjg"
+    end
+
+    context "with a session" do
+      before do
+        post "/sign-out", {}, { "rack.session" => { id_token:, email_address: "test@example.com" } }
+      end
+
+      it "redirects to the OneLogin authorization URL with the correct host and path" do
+        expect(last_response.status).to eq 303
+
+        uri = URI(ENV["ONELOGIN_HOST_URL"])
+        uri.path = "/logout"
+        uri.query = URI.encode_www_form(id_token_hint: id_token, post_logout_redirect_uri: "http://example.org/signed-out")
+
+        expect(last_response.location).to eq uri.to_s
+      end
+
+      it "clear the session" do
+        expect(last_request.env["rack.session"]).not_to include "id_token"
+      end
+    end
+
+    context "without a session" do
+      before do
+        post "/sign-out"
+      end
+
+      it "redirects to the signed out page" do
+        expect(last_response.status).to eq 303
+        expect(last_response.location).to eq "http://example.org/signed-out"
+      end
+    end
+  end
+
   describe "GET /sign-out" do
     let(:id_token) do
       "eyJhbGciOiJSUzI1NiIsImtpZCI6IjFlOWdkazcifQ.ewogImlzcyI6ICJodHRwOi8vc2VydmVyLmV4YW1wbGUuY29tIiwKICJzdWIiOiAiMjQ4Mjg"
@@ -44,7 +81,7 @@ describe "Acceptance::SignOut", type: :feature do
       end
 
       it "redirects to the OneLogin authorization URL with the correct host and path" do
-        expect(last_response.status).to eq 302
+        expect(last_response.status).to eq 303
 
         uri = URI(ENV["ONELOGIN_HOST_URL"])
         uri.path = "/logout"
@@ -64,7 +101,7 @@ describe "Acceptance::SignOut", type: :feature do
       end
 
       it "redirects to the signed out page" do
-        expect(last_response.status).to eq 302
+        expect(last_response.status).to eq 303
         expect(last_response.location).to eq "http://example.org/signed-out"
       end
     end

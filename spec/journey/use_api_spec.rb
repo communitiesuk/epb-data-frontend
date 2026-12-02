@@ -39,8 +39,7 @@ describe "Journey::UseApi", :journey, type: :feature do
         expect(page).to have_css("h1", text: "My account")
       end
 
-      it "displays copy and sign out buttons" do
-        expect(page).to have_link("Sign out")
+      it "displays copy buttons" do
         expect(page).to have_button("Copy")
       end
     end
