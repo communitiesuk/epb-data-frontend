@@ -2,6 +2,7 @@
   $govuk-global-styles: true,
   $govuk-assets-path: ''
 );
+@use "@govuk-one-login/service-header/dist/styles/service-header";
 @use "./assets/components/analytics";
 @use "./assets/components/print";
 @use "./assets/components/toggle-to-welsh";

@@ -13,6 +13,7 @@
   },
   "homepage": "https://github.com/communitiesuk/epb-data-frontend#readme",
   "dependencies": {
+    "@govuk-one-login/service-header": "^7.0.1",
     "accessible-autocomplete": "^3.0.2",
     "govuk-frontend": "^6.6.0"
   },

@@ -46,6 +46,7 @@ FileUtils.copy(
   [
     "./node_modules/govuk-frontend/dist/govuk/govuk-frontend.min.js",
     "./node_modules/govuk-frontend/dist/govuk/govuk-frontend.min.js.map",
+    "./node_modules/@govuk-one-login/service-header/dist/scripts/init-service-header.js",
   ],
   public_target("./public/javascript"),
 )
