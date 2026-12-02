@@ -9,8 +9,12 @@ module UseCase
       if user_id.nil?
         @user_credentials_gateway.insert_user(one_login_sub:, email:)
       else
-        @user_credentials_gateway.update_user_email(user_id:, email:)
-        user_id
+        begin
+          @user_credentials_gateway.update_user_email(user_id:, email:)
+          user_id
+        rescue Aws::DynamoDB::Errors::ConditionalCheckFailedException
+          @user_credentials_gateway.insert_user(one_login_sub:, email:)
+        end
       end
     end
   end

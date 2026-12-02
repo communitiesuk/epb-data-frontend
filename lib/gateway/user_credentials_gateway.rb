@@ -2,6 +2,8 @@ require "aws-sdk-dynamodb"
 
 module Gateway
   class UserCredentialsGateway
+    YEARS_TO_EXPIRATION = 5
+
     def initialize(kms_gateway:, dynamo_db_client: nil)
       @kms_gateway = kms_gateway
       table_name_v2 = ENV["EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME"]
@@ -15,11 +17,13 @@ module Gateway
       encrypted_email = @kms_gateway.encrypt(email)
       bearer_token = SecureRandom.alphanumeric(22)
       created_at = Time.now.iso8601
+      expires_at = calculate_expires_at
 
       profile_row = {
         "UserId" => user_id,
         "Type" => "PROFILE",
         "GSI1_PK" => "ONELOGIN##{one_login_sub}",
+        "ExpiresAt" => expires_at,
         "Attributes" => {
           "CreatedAt" => created_at,
           "EmailAddress" => encrypted_email,
@@ -32,6 +36,7 @@ module Gateway
         "UserId" => user_id,
         "Type" => "TOKEN##{bearer_token}",
         "GSI1_PK" => "TOKEN##{bearer_token}",
+        "ExpiresAt" => expires_at,
         "Attributes" => {
           "CreatedAt" => created_at,
         },
@@ -59,18 +64,20 @@ module Gateway
     end
 
     def update_user_email(user_id:, email:)
-      user = @table_v2.get_item(key: { "UserId" => user_id, "Type" => "PROFILE" }).item
-
-      raise Errors::UserMissing unless user
-
-      encrypted_email = @kms_gateway.encrypt(email)
-      user["Attributes"].merge!("CreatedAt" => Time.parse(user["Attributes"]["CreatedAt"]).iso8601) if user["Attributes"]["CreatedAt"]
-      user["Attributes"].merge!("EmailAddress" => encrypted_email)
-      user["Attributes"].merge!("OptOut" => false) if user["Attributes"]["OptOut"].nil?
-      user["Attributes"].merge!("LastSignedInAt" => Time.now.iso8601)
-
-      @table_v2.put_item(
-        item: user,
+      @table_v2.update_item(
+        key: { "UserId" => user_id, "Type" => "PROFILE" },
+        update_expression: "SET ExpiresAt = :expires_at, #attributes.#last_signed_in_at = :now, #attributes.#email_address = :encrypted_email",
+        condition_expression: "attribute_exists(UserId)",
+        expression_attribute_names: {
+          "#attributes" => "Attributes",
+          "#email_address" => "EmailAddress",
+          "#last_signed_in_at" => "LastSignedInAt",
+        },
+        expression_attribute_values: {
+          ":encrypted_email" => @kms_gateway.encrypt(email),
+          ":expires_at" => calculate_expires_at,
+          ":now" => Time.now.iso8601,
+        },
       )
     end
 
@@ -110,6 +117,7 @@ module Gateway
         "UserId" => user_id,
         "Type" => "TOKEN##{bearer_token}",
         "GSI1_PK" => "TOKEN##{bearer_token}",
+        "ExpiresAt" => calculate_expires_at,
         "Attributes" => {
           "CreatedAt" => created_at,
         },
@@ -212,6 +220,10 @@ module Gateway
       else
         Aws::DynamoDB::Client.new(stub_responses: true)
       end
+    end
+
+    def calculate_expires_at
+      (Date.current + YEARS_TO_EXPIRATION.years).to_time.to_i
     end
   end
 end
