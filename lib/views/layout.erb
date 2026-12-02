@@ -101,9 +101,12 @@
                 </a>
               </li>
               <li class="one-login-header__nav__list-item">
-                <a class="one-login-header__nav__link" href="/sign-out">
-                  <span class="one-login-header__nav__text one-login-header__nav__text--sign-out">Sign out</span>
-                </a>
+                <form method="post" class="one-login-header__nav__form" action="/sign-out">
+                  <input type=hidden name=authenticity_token value="<%= env['rack.session'][:csrf] %>">
+                  <button type="submit" class="one-login-header__nav__button">
+                    <span class="one-login-header__nav__text one-login-header__nav__text--sign-out">Sign out</span>
+                  </button>
+                </form>
               </li>
             </ul>
           </nav>
