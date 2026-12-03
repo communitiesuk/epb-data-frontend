@@ -82,4 +82,8 @@ module Helpers
   def within_account_details?
     request.path.start_with? "/api/my-account"
   end
+
+  def signed_in?
+    Helper::Session.is_logged_in?(session)
+  end
 end
