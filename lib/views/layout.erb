@@ -70,7 +70,7 @@
             </svg>
           </a>
         </div>
-        <% if Helper::Session.is_logged_in?(session) %>
+        <% if signed_in? %>
           <button type="button" 
             aria-controls="one-login-header__nav" 
             aria-label="Show GOV.UK One Login menu" 
@@ -124,7 +124,7 @@
           </a>
         </span>
         <% end %>
-        <% if !@hide_my_account && Helper::Session.is_logged_in?(session) %>
+        <% if !@hide_my_account && signed_in? %>
           <ul class="govuk-service-navigation__list" id="navigation">
             <li class="govuk-service-navigation__item <%= within_account_details? && "govuk-service-navigation__item--active" %>">
               <a class="govuk-service-navigation__link" 
