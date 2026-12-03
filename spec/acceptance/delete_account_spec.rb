@@ -59,6 +59,13 @@ describe "Acceptance::DeleteAccount", type: :feature do
       it "has a back link to the account page" do
         expect(last_response.body).to have_link("Back", href: "/api/my-account")
       end
+
+      it "shows the my account link as current" do
+        expect(last_response.body).to have_link "My account" do |link|
+          expect(link["aria-current"]).to eq "true"
+          expect(link).to have_xpath XPath.current.parent[XPath.attr(:class).contains("govuk-service-navigation__item--active")]
+        end
+      end
     end
 
     context "when user is not authenticated" do
