@@ -78,4 +78,8 @@ module Helpers
   def cookie_consent?
     request.cookies["cookie_consent"].nil? || request.cookies["cookie_consent"] == "true"
   end
+
+  def within_account_details?
+    request.path.start_with? "/api/my-account"
+  end
 end

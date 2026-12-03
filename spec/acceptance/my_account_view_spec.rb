@@ -34,7 +34,7 @@ describe "Acceptance::MyAccount", type: :feature do
   describe "get .get-energy-certificate-data.epb-frontend/api/my-account" do
     before do
       allow(get_user_info_use_case).to receive(:execute).and_return({ bearer_token: "mock_value", opt_out: false })
-      allow(Helper::Session).to receive_messages(get_email_from_session: "test@email.com")
+      allow(Helper::Session).to receive_messages(get_email_from_session: "test@email.com", is_logged_in?: true)
       allow(Helper::Session).to receive(:is_user_authenticated?).and_return(true).once
       allow(ViewModels::MyAccount).to receive_messages(
         get_bearer_token: "kfhbks750D0RnC2oKGsoM936wKmtd4ZcoSw489rPo4FDqQ2SYQVtVnQ4PhZ33b46YZPNZXo6r",
@@ -83,6 +83,13 @@ describe "Acceptance::MyAccount", type: :feature do
 
       it "shows the subscribe toggle link as Unsubscribe" do
         expect(response.body).to have_link("Unsubscribe", href: "/api/my-account/toggle-email-notifications", id: "subscription-toggle-link")
+      end
+
+      it "shows the my account link as current" do
+        expect(response.body).to have_link "My account" do |link|
+          expect(link["aria-current"]).to eq "true"
+          expect(link).to have_xpath XPath.current.parent[XPath.attr(:class).contains("govuk-service-navigation__item--active")]
+        end
       end
 
       it "redirects to /login/authorize when the bearer token is missing" do
