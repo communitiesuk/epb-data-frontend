@@ -126,8 +126,10 @@
         <% end %>
         <% if !@hide_my_account && Helper::Session.is_logged_in?(session) %>
           <ul class="govuk-service-navigation__list" id="navigation">
-            <li class="govuk-service-navigation__item">
-              <a class="govuk-service-navigation__link" href="<%= localised_url("/api/my-account") %>">
+            <li class="govuk-service-navigation__item <%= within_account_details? && "govuk-service-navigation__item--active" %>">
+              <a class="govuk-service-navigation__link" 
+                 href="<%= localised_url("/api/my-account") %>" 
+                 aria-current="<%= within_account_details? ? "true" : "false" %>">
                 <%=t('layout.body.my_account')%>
               </a>
             </li>
