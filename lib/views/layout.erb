@@ -114,31 +114,25 @@
       </div>
     </div>
   </div>
-  <section aria-label="Service information" class="govuk-service-navigation"
-           data-module="govuk-service-navigation">
+  <section aria-label="Service information" class="govuk-service-navigation" data-module="govuk-service-navigation">
     <div class="govuk-width-container">
       <div class="govuk-service-navigation__container">
         <% unless @hide_banner_text %>
         <span class="govuk-service-navigation__service-name">
-            <a href="<%= localised_url('/') %>" class="govuk-service-navigation__link">
-              <%= get_gov_header %>
-            </a>
+          <a href="<%= localised_url('/') %>" class="govuk-service-navigation__link">
+            <%= get_gov_header %>
+          </a>
         </span>
         <% end %>
-
-        <% unless @hide_my_account %>
-          <% if Helper::Session.is_logged_in?(session) %>
-            <nav aria-label="Menu" class="govuk-service-navigation__wrapper">
-              <ul class="govuk-service-navigation__list" id="navigation">
-                <li class="govuk-service-navigation__item top-right-nav-link">
-                  <span class="govuk-visually-hidden">My account</span>
-                  <a href="/api/my-account" class="govuk-link" id="my-account"> <%=t('layout.body.my_account')%></a>
-                </li>
-              </ul>
-            </nav>
-          <% end %>
+        <% if !@hide_my_account && Helper::Session.is_logged_in?(session) %>
+          <ul class="govuk-service-navigation__list" id="navigation">
+            <li class="govuk-service-navigation__item">
+              <a class="govuk-service-navigation__link" href="<%= localised_url("/api/my-account") %>">
+                <%=t('layout.body.my_account')%>
+              </a>
+            </li>
+          </ul>
         <% end %>
-
       </div>
     </div>
   </section>
