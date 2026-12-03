@@ -16,6 +16,8 @@ describe "Controller::OptOutController", type: :feature do
       expect(last_response.body).to have_css "h1", text: "Opting out an EPC"
     end
 
+    include_examples "opt-out layout"
+
     it "has a link for viewing the guidance page" do
       expect(last_response.body).to have_link "View the guidance", href: "https://www.gov.uk/guidance/energy-performance-certificates-opt-out-of-public-disclosure"
     end

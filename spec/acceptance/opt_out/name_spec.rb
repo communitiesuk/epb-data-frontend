@@ -20,6 +20,8 @@ describe "Controller::OptOutController", type: :feature do
         expect(last_response.body).to have_css "h1", text: "What is your full name?"
       end
 
+      include_examples "opt-out layout"
+
       it "has the label and input for the name" do
         expect(last_response.body).to have_field "Full name", type: "text", name: "name"
       end

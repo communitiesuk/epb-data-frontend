@@ -5,20 +5,22 @@ describe "Acceptance::OptOutIncorrectEpc", type: :feature do
 
   describe "GET /opt-out/ineligible" do
     context "when owner and occupant is no" do
-      let(:response) { get "/opt-out/ineligible", {}, { "rack.session" => { opt_out_owner: "no", opt_out_occupant: "no" } } }
-
-      it "returns status 200" do
-        expect(response.status).to eq(200)
+      before do
+        get "/opt-out/ineligible", {}, { "rack.session" => { opt_out_owner: "no", opt_out_occupant: "no" } }
       end
 
-      context "when the page is rendered" do
-        it "has the correct title" do
-          expect(response.body).to have_css("h1", text: "You are not eligible to opt out")
-        end
+      it "returns status 200" do
+        expect(last_response.status).to eq(200)
+      end
 
-        it "has the correct text" do
-          expect(response.body).to have_css("p", text: "You must own or live in the property to opt-out an EPC.")
-        end
+      it "has the correct title" do
+        expect(last_response.body).to have_css("h1", text: "You are not eligible to opt out")
+      end
+
+      include_examples "opt-out layout"
+
+      it "has the correct text" do
+        expect(last_response.body).to have_css("p", text: "You must own or live in the property to opt-out an EPC.")
       end
     end
 

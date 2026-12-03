@@ -8,34 +8,39 @@ describe "Controller::OptOutController", type: :feature do
 
   describe "GET /opt-out/certificate-details" do
     let(:session) { { opt_out_owner: "yes", opt_out_name: "Testy McTestFace" } }
-    let(:response) { get "/opt-out/certificate-details", {}, { "rack.session" => { email_address: "test@email.com", **session } } }
+
+    before do
+      get "/opt-out/certificate-details", {}, { "rack.session" => { email_address: "test@email.com", **session } }
+    end
 
     it "returns status 200" do
-      expect(response.status).to eq(200)
+      expect(last_response.status).to eq(200)
     end
 
     it "displays the title as expected" do
-      expect(response.body).to have_css("h1", text: "Which property would you like to opt out?")
+      expect(last_response.body).to have_css("h1", text: "Which property would you like to opt out?")
     end
 
+    include_examples "opt-out layout"
+
     it "has the label and input for the name" do
-      expect(response.body).to have_css("label#certificate-number-label", text: "Certificate number")
-      expect(response.body).to have_field("certificate-number", type: "text", count: 1)
+      expect(last_response.body).to have_css("label#certificate-number-label", text: "Certificate number")
+      expect(last_response.body).to have_field("certificate-number", type: "text", count: 1)
     end
 
     it "has the correct Continue button" do
-      expect(response.body).to have_button("Continue", type: "submit")
+      expect(last_response.body).to have_button("Continue", type: "submit")
     end
 
     context "when the user skipped over the eligibility questions" do
       let(:session) { { opt_out_name: "Testy McTestFace" } }
 
       it "returns status 302" do
-        expect(response.status).to eq(302)
+        expect(last_response.status).to eq(302)
       end
 
       it "redirects to the start page" do
-        expect(response.location).to include("/opt-out")
+        expect(last_response.location).to include("/opt-out")
       end
     end
 
@@ -43,11 +48,11 @@ describe "Controller::OptOutController", type: :feature do
       let(:session) { { opt_out_owner: "no", opt_out_occupant: "no", opt_out_name: "Testy McTestFace" } }
 
       it "returns status 302" do
-        expect(response.status).to eq(302)
+        expect(last_response.status).to eq(302)
       end
 
       it "redirects to ineligible page" do
-        expect(response.location).to include("/opt-out/ineligible")
+        expect(last_response.location).to include("/opt-out/ineligible")
       end
     end
 
@@ -55,11 +60,11 @@ describe "Controller::OptOutController", type: :feature do
       let(:session) { { opt_out_owner: "no", opt_out_occupant: "yes" } }
 
       it "returns status 302" do
-        expect(response.status).to eq(302)
+        expect(last_response.status).to eq(302)
       end
 
       it "redirects to ineligible page" do
-        expect(response.location).to include("/opt-out/name")
+        expect(last_response.location).to include("/opt-out/name")
       end
     end
 
@@ -77,23 +82,23 @@ describe "Controller::OptOutController", type: :feature do
       end
 
       it "is pre filled with the correct certificate number value" do
-        expect(response.body).to have_field "Certificate number", with: "1234-4567-1234-4567-1234", name: "certificate_number"
+        expect(last_response.body).to have_field "Certificate number", with: "1234-4567-1234-4567-1234", name: "certificate_number"
       end
 
       it "is pre filled with the correct address line 1 value" do
-        expect(response.body).to have_field "Address line 1", with: "123 Fake Street", name: "address_line1"
+        expect(last_response.body).to have_field "Address line 1", with: "123 Fake Street", name: "address_line1"
       end
 
       it "is pre filled with the correct address line 2 value" do
-        expect(response.body).to have_field "Address line 2 (optional)", with: "", name: "address_line2"
+        expect(last_response.body).to have_field "Address line 2 (optional)", with: "", name: "address_line2"
       end
 
       it "is pre filled with the correct town value" do
-        expect(response.body).to have_field "Town or city (optional)", with: "London", name: "address_town"
+        expect(last_response.body).to have_field "Town or city (optional)", with: "London", name: "address_town"
       end
 
       it "is pre filled with the correct postcode value" do
-        expect(response.body).to have_field "Postcode", with: "TE57 1NG", name: "address_postcode"
+        expect(last_response.body).to have_field "Postcode", with: "TE57 1NG", name: "address_postcode"
       end
     end
   end

@@ -41,6 +41,8 @@ describe "Controller::OptOutController", type: :feature do
         expect(last_response.body).to have_css("h2", text: "What happens next")
       end
 
+      include_examples "opt-out layout"
+
       it "clears the opt-out session data" do
         expect(last_request.env["rack.session"]["email_address"]).to eq "test@email.com"
         expect(last_request.env["rack.session"]["opt_out_owner"]).to be_nil
