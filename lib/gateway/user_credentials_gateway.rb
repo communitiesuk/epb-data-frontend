@@ -76,7 +76,7 @@ module Gateway
 
     def get_user(one_login_sub)
       params = {
-        index_name: "GSI1_PK_Index",
+        index_name: "GSI1_PK_Index_All",
         key_condition_expression: "GSI1_PK = :sub",
         expression_attribute_values: { ":sub" => "ONELOGIN##{one_login_sub}" },
       }
