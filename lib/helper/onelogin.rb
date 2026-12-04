@@ -81,7 +81,7 @@ module Helper
 
     def self.sign_out_url(id_token_hint:, post_logout_redirect_uri:, state: nil)
       host_url = URI("#{ENV['ONELOGIN_HOST_URL']}/logout")
-      host_url.query = URI.encode_www_form(id_token_hint:, post_logout_redirect_uri:, state:)
+      host_url.query = URI.encode_www_form({ id_token_hint:, post_logout_redirect_uri:, state: }.compact)
       host_url.to_s
     end
 
