@@ -70,7 +70,7 @@
             </svg>
           </a>
         </div>
-        <% if signed_in? %>
+        <% if !@hide_my_account && signed_in? %>
           <button type="button" 
             aria-controls="one-login-header__nav" 
             aria-label="Show GOV.UK One Login menu" 
