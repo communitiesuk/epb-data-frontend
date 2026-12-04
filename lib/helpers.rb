@@ -66,7 +66,24 @@ module Helpers
     localised_url "/"
   end
 
+  def one_login_home
+    case ENV["STAGE"]
+    when "integration", "staging"
+      "https://home.integration.account.gov.uk"
+    else
+      "https://home.account.gov.uk"
+    end
+  end
+
   def cookie_consent?
     request.cookies["cookie_consent"].nil? || request.cookies["cookie_consent"] == "true"
+  end
+
+  def within_account_details?
+    request.path.start_with? "/api/my-account"
+  end
+
+  def signed_in?
+    Helper::Session.is_logged_in?(session)
   end
 end

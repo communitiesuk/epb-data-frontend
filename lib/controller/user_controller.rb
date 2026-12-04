@@ -115,13 +115,18 @@ module Controller
       erb :signed_out
     end
 
-    get "/sign-out" do
-      return redirect "/signed-out" unless Helper::Session.is_logged_in?(session)
+    post "/sign-out" do
+      return redirect "/signed-out", 303 unless Helper::Session.is_logged_in?(session)
 
       id_token_hint = session["id_token"]
       post_logout_redirect_uri = uri("/signed-out")
       session.clear
-      redirect Helper::Onelogin.sign_out_url(id_token_hint:, post_logout_redirect_uri:)
+      redirect Helper::Onelogin.sign_out_url(id_token_hint:, post_logout_redirect_uri:), 303
+    end
+
+    # TODO: Can be removed the day after the post version is deployed to production
+    get "/sign-out" do
+      call env.merge("REQUEST_METHOD" => "POST")
     end
 
   private

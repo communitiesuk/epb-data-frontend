@@ -4,15 +4,12 @@
       <h1 class="govuk-heading-xl"><%= t('my_account.title') %></h1>
 
       <dl class="govuk-summary-list govuk-!-width-full">
-        <div class="govuk-summary-list__row" id="email-address">
+        <div class="govuk-summary-list__row govuk-summary-list__row--no-actions" id="email-address">
           <dt class="govuk-summary-list__key">
             <%= t('my_account.email_address') %>
           </dt>
           <dd class="govuk-summary-list__value" id="email-address-value">
             <%= ViewModels::MyAccount.get_email_address(session) %>
-          </dd>
-          <dd class="govuk-summary-list__actions">
-            <a id="email-sign-out" href="/sign-out"><%= t('my_account.sign_out') %><span class="govuk-visually-hidden"> sign out</span></a>
           </dd>
         </div>
         <div class="govuk-summary-list__row" id='bearer-token'>
