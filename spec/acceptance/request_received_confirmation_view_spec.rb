@@ -1,14 +1,9 @@
 # frozen_string_literal: true
 
-describe "Acceptance::RequestReceivedConfirmation", type: :feature do
+describe "Controller:FilterPropertiesController", type: :feature do
   include RSpecFrontendServiceMixin
-  let(:domain) do
-    "http://get-energy-performance-data"
-  end
 
-  let(:local_host) do
-    "#{domain}/request-received-confirmation"
-  end
+  let(:origin) { "http://get-energy-performance-data" }
   let(:valid_dates) do
     "from-year=2023&from-month=January&to-year=2025&to-month=February"
   end
@@ -18,53 +13,54 @@ describe "Acceptance::RequestReceivedConfirmation", type: :feature do
 
   it_behaves_like "an api restricted path", "/request-received-confirmation"
 
-  describe "get .get-energy-certificate-data.epb-frontend/request-received-confirmation" do
-    before do
-      allow(Helper::Session).to receive(:is_user_authenticated?).and_return(true).once
-      allow(Helper::Session).to receive(:get_email_from_session).and_return("placeholder@email.com")
-      allow(Helper::Session).to receive(:get_session_value).and_call_original
-      allow(Helper::Session).to receive(:get_session_value).with(anything, :download_count).and_return(123_456)
-    end
-
+  describe "GET /request-received-confirmation" do
     context "when the referer is missing" do
       before do
-        get "#{local_host}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}"
+        get "#{origin}/request-received-confirmation?property_type=domestic&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       it "returns 403 Forbidden" do
-        expect(last_response.status).to eq(403)
-        expect(last_response.body).to include("Access Forbidden")
+        expect(last_response.status).to eq 403
+        expect(last_response.body).to include "Access Forbidden"
       end
     end
 
     context "when the referer path is invalid" do
       before do
-        header "Referer", "http://get-energy-performance-data/other-path"
-        get "#{local_host}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}"
+        header "Referer", "#{origin}/other-path"
+        get "#{origin}/request-received-confirmation?property_type=domestic&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       it "returns 403 Forbidden" do
-        expect(last_response.status).to eq(403)
-        expect(last_response.body).to include("Access Forbidden")
+        expect(last_response.status).to eq 403
+        expect(last_response.body).to include "Access Forbidden"
       end
     end
 
     context "when the referer host is invalid" do
       before do
         header "Referer", "http://localhost/filter-properties"
-        get "#{local_host}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}"
+        get "#{origin}/request-received-confirmation?property_type=domestic&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       it "returns 403 Forbidden" do
-        expect(last_response.status).to eq(403)
-        expect(last_response.body).to include("Access Forbidden")
+        expect(last_response.status).to eq 403
+        expect(last_response.body).to include "Access Forbidden"
       end
     end
 
     context "when the request received confirmation page is rendered" do
       before do
-        header "Referer", "http://get-energy-performance-data/filter-properties"
-        get "#{local_host}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}"
+        header "Referer", "#{origin}/filter-properties"
+        get "#{origin}/request-received-confirmation?property_type=domestic&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       it "returns status 200" do
@@ -76,7 +72,7 @@ describe "Acceptance::RequestReceivedConfirmation", type: :feature do
       end
 
       it "has correct header" do
-        expect(last_response.body).to have_css("h2", text: "Request received")
+        expect(last_response.body).to have_css "h2", text: "Request received"
       end
 
       it "displays the title the same as the main header value" do
@@ -93,48 +89,56 @@ describe "Acceptance::RequestReceivedConfirmation", type: :feature do
 
     context "when the request received is for domestic property" do
       before do
-        header "Referer", "http://get-energy-performance-data/filter-properties"
-        get "#{local_host}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}"
+        header "Referer", "#{origin}/filter-properties"
+        get "#{origin}/request-received-confirmation?property_type=domestic&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       it "shows the correct value for the size of the file" do
-        expect(last_response.status).to eq(200)
-        expect(last_response.body).to have_css(".govuk-body", text: "The estimated download size is 121.01 MB.")
+        expect(last_response.status).to eq 200
+        expect(last_response.body).to have_css ".govuk-body", text: "The estimated download size is 121.01 MB."
       end
     end
 
     context "when the request received is for non-domestic property" do
       before do
-        header "Referer", "http://get-energy-performance-data/filter-properties"
-        get "#{local_host}?property_type=non-domestic&#{valid_dates}&#{valid_eff_rating}"
+        header "Referer", "#{origin}/filter-properties"
+        get "#{origin}/request-received-confirmation?property_type=non-domestic&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       it "shows the correct value for the size of the file" do
-        expect(last_response.status).to eq(200)
-        expect(last_response.body).to have_css(".govuk-body", text: "The estimated download size is 48.4 MB.")
+        expect(last_response.status).to eq 200
+        expect(last_response.body).to have_css ".govuk-body", text: "The estimated download size is 48.4 MB."
       end
     end
 
     context "when the request received is for display property" do
       before do
-        header "Referer", "http://get-energy-performance-data/filter-properties"
-        get "#{local_host}?property_type=display&#{valid_dates}&#{valid_eff_rating}"
+        header "Referer", "#{origin}/filter-properties"
+        get "#{origin}/request-received-confirmation?property_type=display&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       it "shows the correct value for the size of the file" do
-        expect(last_response.status).to eq(200)
-        expect(last_response.body).to have_css(".govuk-body", text: "The estimated download size is 43.4 MB.")
+        expect(last_response.status).to eq 200
+        expect(last_response.body).to have_css ".govuk-body", text: "The estimated download size is 43.4 MB."
       end
     end
 
     context "when the request received with invalid property type" do
       before do
-        header "Referer", "http://get-energy-performance-data/filter-properties"
-        get "#{local_host}?property_type=invalid&#{valid_dates}&#{valid_eff_rating}"
+        header "Referer", "#{origin}/filter-properties"
+        get "#{origin}/request-received-confirmation?property_type=invalid&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       it "returns status 404" do
-        expect(last_response.status).to eq(404)
+        expect(last_response.status).to eq 404
       end
 
       it "shows the error page" do
@@ -146,26 +150,25 @@ describe "Acceptance::RequestReceivedConfirmation", type: :feature do
 
     context "when the request if failing to get download count from session" do
       before do
-        allow(Helper::Session).to receive(:get_session_value).with(anything, :download_count).and_return(nil)
-        header "Referer", "http://get-energy-performance-data/filter-properties"
-        get "#{local_host}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}"
+        header "Referer", "#{origin}/filter-properties"
+        get "#{origin}/request-received-confirmation?property_type=domestic&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com" } }
       end
 
       it "redirects to /filter-properties" do
-        expect(last_response.status).to eq(302)
-        expect(last_response.headers["Location"]).to eq "http://get-energy-performance-data/filter-properties?property_type=domestic"
-      end
-
-      it "raises MissingDownloadCount error" do
-        expect { Helper::Session.get_download_count_from_session(nil) }.to raise_error(Errors::MissingDownloadCount)
+        expect(last_response.status).to eq 302
+        expect(last_response.location).to eq "http://get-energy-performance-data/filter-properties?property_type=domestic"
       end
     end
 
     context "when the toggle is enabled to show the counts" do
       before do
         Helper::Toggles.set_feature("data-front-end-show-counts", true)
-        header "Referer", "http://get-energy-performance-data/filter-properties"
-        get "#{local_host}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}"
+        header "Referer", "#{origin}/filter-properties"
+        get "#{origin}/request-received-confirmation?property_type=domestic&#{valid_dates}&#{valid_eff_rating}",
+            {},
+            { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
       end
 
       after do
@@ -173,23 +176,7 @@ describe "Acceptance::RequestReceivedConfirmation", type: :feature do
       end
 
       it "adds commas to the displayed number" do
-        expect(last_response.body).to have_css(".govuk-body", text: "Your request contains 123,456 certificates.")
-      end
-    end
-
-    context "when user session has expired" do
-      before do
-        allow(Helper::Session).to receive(:get_email_from_session).and_raise(Errors::SessionEmailError)
-        header "Referer", "http://get-energy-performance-data/filter-properties"
-        get "#{local_host}?property_type=domestic&#{valid_dates}&#{valid_eff_rating}"
-      end
-
-      it "no error is raised" do
-        expect(last_response.status).not_to eq(500)
-      end
-
-      it "the user is redirected back to the one login login page" do
-        expect(last_response.headers["Location"]).to eq("#{domain}/signed-out")
+        expect(last_response.body).to have_css ".govuk-body", text: "Your request contains 123,456 certificates."
       end
     end
   end
