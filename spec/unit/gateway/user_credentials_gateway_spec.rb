@@ -87,6 +87,7 @@ describe Gateway::UserCredentialsGateway do
           "GSI1_PK" => { s: "TOKEN##{bearer}" },
           "Attributes" => { m: {
             "CreatedAt" => { s: created_at },
+            "LastUsedAt" => { s: "" },
           } },
         })
       end
@@ -296,7 +297,7 @@ describe Gateway::UserCredentialsGateway do
                 { "UserId" => { m: { "user_id" => { s: user_id } } },
                   "Type" => { s: "TOKEN##{bearer}" },
                   "GSI1_PK" => { s: "TOKEN##{bearer}" },
-                  "Attributes" => { m: { "CreatedAt" => { s: frozen_time.iso8601 } } } } } }],
+                  "Attributes" => { m: { "CreatedAt" => { s: frozen_time.iso8601 }, "LastUsedAt" => { s: "" } } } } } }],
            client_request_token: a_kind_of(String) }],
       )
     end

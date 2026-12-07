@@ -216,6 +216,9 @@ module Gateway
         "GSI1_PK" => "TOKEN##{bearer_token}",
         "Attributes" => {
           "CreatedAt" => Time.now.iso8601,
+          # An empty string means the token is unused
+          # nil means last use is unknown and is the case for tokens created before LastUsedAt was added
+          "LastUsedAt" => "",
         },
       }
     end
