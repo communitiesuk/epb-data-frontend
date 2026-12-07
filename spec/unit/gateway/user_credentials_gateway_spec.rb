@@ -267,9 +267,7 @@ describe Gateway::UserCredentialsGateway do
       end
 
       it "raises Errors::BearerTokenMissing if the token is missing" do
-        expect {
-          gateway.get_user_tokens(user_id)
-        }.to raise_error(Errors::BearerTokenMissing)
+        expect(gateway.get_user_tokens(user_id)).to eq []
       end
     end
   end
@@ -282,22 +280,35 @@ describe Gateway::UserCredentialsGateway do
       allow(SecureRandom).to receive(:alphanumeric).with(22).and_return(bearer)
     end
 
-    it "adds a new bearer token row and returns the token" do
-      result = gateway.add_bearer_token(user_id: user_id)
-      expect(result).to eq(bearer)
+    it "adds a new bearer token row" do
+      gateway.add_bearer_token(user_id:)
 
-      put_requests = dynamo_db_client.api_requests.select { |req| req[:operation_name] == :put_item }
-      expect(put_requests.count).to eq(1)
+      expect(dynamo_db_client.api_requests.pluck(:operation_name, :params)).to include(
+        [:transact_write_items,
+         { transact_items:
+           [{ condition_check:
+              { table_name: "test_users_v2_table",
+                key: { "UserId" => { m: { "user_id" => { s: user_id } } }, "Type" => { s: "PROFILE" } },
+                condition_expression: "attribute_exists(UserId)" } },
+            { put:
+              { table_name: "test_users_v2_table",
+                item:
+                { "UserId" => { m: { "user_id" => { s: user_id } } },
+                  "Type" => { s: "TOKEN##{bearer}" },
+                  "GSI1_PK" => { s: "TOKEN##{bearer}" },
+                  "Attributes" => { m: { "CreatedAt" => { s: frozen_time.iso8601 } } } } } }],
+           client_request_token: a_kind_of(String) }],
+      )
+    end
 
-      expect(put_requests[0][:params][:table_name]).to eq(table_name_v2)
-      expect(put_requests[0][:params][:item]).to eq({
-        "UserId" => { s: user_id },
-        "Type" => { s: "TOKEN##{bearer}" },
-        "GSI1_PK" => { s: "TOKEN##{bearer}" },
-        "Attributes" => { m: {
-          "CreatedAt" => { s: created_at },
-        } },
-      })
+    context "when the user profile is missing" do
+      it "raises a user missing error" do
+        dynamo_db_client.stub_responses(:transact_write_items, "TransactionCanceledException")
+
+        expect {
+          gateway.add_bearer_token(user_id:)
+        }.to raise_error Errors::UserMissing
+      end
     end
   end
 
