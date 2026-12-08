@@ -31,18 +31,14 @@
               <% end %>
               <select class="govuk-select <% if @errors[:date] %> govuk-select--error<% end %>" id="from-month" name="from-month">
                 <% ViewModels::FilterProperties.months.each do |month| %>
-                  <option value="<%= month %>" <%= 'selected' if params["from-month"] ? month == params["from-month"] : month == ViewModels::FilterProperties.start_month(params["property_type"]) %>>
-                    <%= month %>
-                  </option>
+                  <option value="<%= month %>" <%= 'selected' if month == (params["from-month"] || ViewModels::FilterProperties.start_month(params["property_type"])) %>><%= month %></option>
                 <% end %>
               </select>
 
               <label for="from-year"></label>
               <select class="govuk-select <% if @errors[:date] %> govuk-select--error<% end %>" id="from-year" name="from-year">
                 <% ViewModels::FilterProperties.years.each do |year| %>
-                  <option value="<%= year %>" <%= 'selected' if params["from-year"] ? year == params["from-year"] : year == ViewModels::FilterProperties.start_year %>>
-                    <%= year %>
-                  </option>
+                  <option value="<%= year %>" <%= 'selected' if year == (params["from-year"] || ViewModels::FilterProperties.start_year) %>><%= year %></option>
                 <% end %>
               </select>
 
@@ -51,18 +47,14 @@
               </label>
               <select class="govuk-select <% if @errors[:date] %> govuk-select--error<% end %>" id="to-month" name="to-month">
                 <% ViewModels::FilterProperties.months.each do |month| %>
-                  <option value="<%= month %>" <%= 'selected' if params["to-month"] ? month == params["to-month"] : month == ViewModels::FilterProperties.previous_month %>>
-                    <%= month %>
-                  </option>
+                  <option value="<%= month %>" <%= 'selected' if month == (params["to-month"] || ViewModels::FilterProperties.previous_month) %>><%= month %></option>
                 <% end %>
               </select>
 
               <label for="to-year"></label>
               <select class="govuk-select <% if @errors[:date] %> govuk-select--error<% end %>" id="to-year" name="to-year">
                 <% ViewModels::FilterProperties.years.each do |year| %>
-                  <option value="<%= year %>" <%= 'selected' if params["to-year"] ? year == params["to-year"] : year == ViewModels::FilterProperties.current_year %>>
-                    <%= year %>
-                  </option>
+                  <option value="<%= year %>" <%= 'selected' if year == (params["to-year"] || ViewModels::FilterProperties.current_year) %>><%= year %></option>
                 <% end %>
               </select>
             </div>
@@ -97,13 +89,9 @@
                       <p><%= t('filter_properties.filter_options.filter_by_area.leave_blank') %></p>
                       <div class="autocomplete-wrapper govuk-!-width-two-thirds">
                         <select class="govuk-select" id="local-authority" name="local-authority[]" multiple>
-                          <option value="Select all">
-                            Select all
-                          </option>
+                          <option value="Select all">Select all</option>
                           <% ViewModels::FilterProperties.councils.each do |council| %>
-                            <option value="<%= council %>" <%= 'selected' if !params["local-authority"].nil? && params["local-authority"].include?(council) %>>
-                              <%= council %>
-                            </option>
+                            <option value="<%= council %>" <%= 'selected' if params["local-authority"]&.include?(council) %>><%= council %></option>
                           <% end %>
                         </select>
                       </div>
@@ -123,13 +111,9 @@
                       <p><%= t('filter_properties.filter_options.filter_by_area.leave_blank') %></p>
                       <div class="autocomplete-wrapper govuk-!-width-two-thirds">
                         <select class="govuk-select" id="parliamentary-constituency" name="parliamentary-constituency[]" multiple>
-                          <option value="Select all">
-                            Select all
-                          </option>
+                          <option value="Select all">Select all</option>
                           <% ViewModels::FilterProperties.parliamentary_constituencies.each do |option| %>
-                            <option value="<%= option %>" <%= 'selected' if !params["parliamentary-constituency"].nil? && params["parliamentary-constituency"].include?(option) %>>
-                              <%= option %>
-                            </option>
+                            <option value="<%= option %>" <%= 'selected' if params["parliamentary-constituency"]&.include?(option) %>><%= option %></option>
                           <% end %>
                         </select>
                       </div>

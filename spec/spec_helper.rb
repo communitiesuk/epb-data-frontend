@@ -195,4 +195,4 @@ RSpec.configure do |config|
   config.before(:each, :journey) { Capybara.reset_sessions! }
 end
 
-Dir[File.join(__dir__, "{shared_examples,shared_context}/**/*.rb")].each { require it }
+Dir[File.join(__dir__, "{shared_examples,shared_context,shared_expectations}/**/*.rb")].each { require it }
