@@ -3,26 +3,10 @@
 describe "Acceptance::DeleteAccount", type: :feature do
   include RSpecFrontendServiceMixin
 
-  let(:local_host) do
-    "http://get-energy-performance-data"
-  end
-
-  let(:delete_user_use_case) { instance_double(UseCase::DeleteUser) }
-
-  let(:app) do
-    fake_container = instance_double(Container)
-    allow(fake_container).to receive(:get_object).with(:delete_user_use_case).and_return(delete_user_use_case)
-
-    Rack::Builder.new do
-      use Rack::Session::Cookie, secret: "test" * 16
-      run Controller::ApiController.new(container: fake_container)
-    end
-  end
-
   it_behaves_like "an api restricted path", "/api/my-account/delete-account"
   it_behaves_like "an api restricted path", "/api/my-account/delete-account", method: :post
 
-  describe "get /api/my-account/delete-account" do
+  describe "GET /api/my-account/delete-account" do
     context "when the user is authenticated" do
       before do
         get "/api/my-account/delete-account", {}, {
@@ -51,13 +35,13 @@ describe "Acceptance::DeleteAccount", type: :feature do
       end
 
       it "shows a form that posts to /api/delete-account and a warning button" do
-        expect(last_response.body).to include('form action="/api/my-account/delete-account" method="post"')
-        expect(last_response.body).to have_field("authenticity_token", type: "hidden", visible: :hidden)
-        expect(last_response.body).to have_button("Delete account", id: "confirm-delete-account", class: "govuk-button--warning")
+        expect(last_response.body).to include 'form action="/api/my-account/delete-account" method="post"'
+        expect(last_response.body).to have_field "authenticity_token", type: "hidden", visible: :hidden
+        expect(last_response.body).to have_button "Delete account", id: "confirm-delete-account", class: "govuk-button--warning"
       end
 
       it "has a back link to the account page" do
-        expect(last_response.body).to have_link("Back", href: "/api/my-account")
+        expect(last_response.body).to have_link "Back", href: "/api/my-account"
       end
 
       it "shows the my account link as current" do
@@ -67,23 +51,20 @@ describe "Acceptance::DeleteAccount", type: :feature do
         end
       end
     end
-
-    context "when user is not authenticated" do
-      before do
-        get "#{local_host}/api/my-account/delete-account"
-      end
-
-      it "redirects to the login page with the right referer" do
-        expect(last_response).to be_redirect
-        expect(last_response.location).to include("/login/authorize?referer=api%2Fmy-account%2Fdelete-account")
-      end
-    end
   end
 
-  describe "post /api/my-account/delete-account" do
+  describe "POST /api/my-account/delete-account" do
     context "when the user is authenticated" do
+      let(:delete_user_use_case) { instance_double(UseCase::DeleteUser) }
+      let(:app) do
+        Rack::Builder.new do
+          run FrontendService.new
+        end
+      end
+
       before do
         allow(delete_user_use_case).to receive(:execute)
+        allow(UseCase::DeleteUser).to receive(:new).and_return(delete_user_use_case)
 
         post "/api/my-account/delete-account", {}, {
           "rack.session" => {
@@ -98,7 +79,7 @@ describe "Acceptance::DeleteAccount", type: :feature do
         expect(last_response.status).to eq(302)
         delete_state = last_request.env["rack.session"]["delete_state"]
         expect(delete_state).not_to be_nil
-        expect(last_response.headers["Location"]).to match "https://oidc.integration.account.gov.uk/logout?id_token_hint=test-user-id&post_logout_redirect_uri=http%3A%2F%2Fexample.org%2Faccount-deleted&state=#{delete_state}"
+        expect(last_response.location).to match "https://oidc.integration.account.gov.uk/logout?id_token_hint=test-user-id&post_logout_redirect_uri=http%3A%2F%2Fexample.org%2Faccount-deleted&state=#{delete_state}"
       end
 
       it "calls the delete use case" do
@@ -107,17 +88,6 @@ describe "Acceptance::DeleteAccount", type: :feature do
 
       it "replaces the state" do
         expect(last_request.env["rack.session"].keys).to eq %w[delete_state]
-      end
-    end
-
-    context "when the user is not authenticated" do
-      before do
-        post "#{local_host}/api/my-account/delete-account"
-      end
-
-      it "redirects to the login page with the right referer" do
-        expect(last_response).to be_redirect
-        expect(last_response.location).to include("/login/authorize?referer=api%2Fmy-account%2Fdelete-account")
       end
     end
   end
