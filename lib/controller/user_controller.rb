@@ -124,11 +124,6 @@ module Controller
       redirect Helper::Onelogin.sign_out_url(id_token_hint:, post_logout_redirect_uri:), 303
     end
 
-    # TODO: Can be removed the day after the post version is deployed to production
-    get "/sign-out" do
-      call env.merge("REQUEST_METHOD" => "POST")
-    end
-
   private
 
     def validate_one_login_callback

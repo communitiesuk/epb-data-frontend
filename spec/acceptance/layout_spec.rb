@@ -92,6 +92,14 @@ describe "Acceptance::Layout", type: :feature do
         it "displays the my account button" do
           expect(response.body).to have_link("My account", href: "/api/my-account")
         end
+
+        it "displays the One Login link" do
+          expect(response.body).to have_link("GOV.UK One Login", href: "https://home.account.gov.uk")
+        end
+
+        it "displays the Sign out link" do
+          expect(response.body).to have_button "Sign out"
+        end
       end
 
       context "when a user is not signed in" do
@@ -101,6 +109,14 @@ describe "Acceptance::Layout", type: :feature do
 
         it "does not display the my account button" do
           expect(response.body).to have_no_link("My account", href: "/api/my-account")
+        end
+
+        it "does not display the One Login link" do
+          expect(response.body).to have_no_link("GOV.UK One Login", href: "https://home.account.gov.uk")
+        end
+
+        it "does not display the Sign out link" do
+          expect(response.body).to have_no_button "Sign out"
         end
       end
 
