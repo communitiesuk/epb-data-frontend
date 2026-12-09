@@ -20,7 +20,7 @@ module ViewModels
       "display" => "Display Energy Certificate",
       "non-domestic-recommendations" => "Non-domestic EPC Recommendations",
       "display-recommendations" => "DEC Recommendation Report",
-    }
+    }.freeze
 
     # Download titles that share near-identical endpoints are documented together on a single
     # page per group, keyed by the canonical URL slug used for that page.
