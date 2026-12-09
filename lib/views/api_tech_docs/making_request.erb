@@ -7,11 +7,12 @@
       <h1 class="govuk-heading-l">Making a request</h1>
 
       <p>
-        The base URL
+        The base URL for the API service is:
       </p>
       <pre><code><%= ViewModels::ApiTechDocs.base_url %></code></pre>
       <p>
-        Requests should be GET requests, with all parameters specified in the query string of the URL.  You should not send any request body.
+        All requests should be GET requests, with parameters specified in the query string of the URL.
+        Do not send any request body.
       </p>
     </div>
 
@@ -21,11 +22,10 @@
       <h2 class="govuk-heading-m">Authorisation header</h2>
 
       <p>
-        The authorisation header is a bearer token that can be found on your <a href="../api/my-account">my account</a> page when you are logged in to the service.<br/>
-        You must include an authorisation header.
+        Access to the API is authorised using the bearer token that can be found on <a href="../api/my-account">your account page</a> when you are logged in to the service.
       </p>
       <p>
-        When you have your bearer token, add the token to a header as follows:
+        Your bearer token must be included in the Authorisation header for every request, as follows:
       </p>
       <pre><code>"Authorization": "Bearer your_bearer_token"</code></pre>
     </div>
@@ -33,7 +33,7 @@
       <h2 class="govuk-heading-m">Accept header</h2>
 
       <p>
-        The accept header is application/json:
+        The accept header should be set to application/json:
       </p>
       <pre><code>"Accept": "application/json"</code></pre>
 

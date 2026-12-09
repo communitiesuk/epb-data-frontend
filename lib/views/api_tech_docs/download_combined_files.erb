@@ -7,11 +7,8 @@
       <h1 class="govuk-heading-l"><%= t('api-technical-documentation.download_files.title', assessment_type: @title_label) %></h1>
 
       <p>
-        Download a zip file of the full data set of <%= @title_label %> EPCs as a series of files by year, or fetch
-        information about a file's size when it was last updated without downloading it.
-      </p>
-      <p>
-        There are separate endpoints for <%= @title_label %> files, but the response and example are the same for all of them.
+        Download a zip file of the full data set of domestic EPCs, non-domestic EPCs or Display Energy Certificates as a series of files by year, or fetch
+        information about a file's size and when it was last updated, without downloading it.
       </p>
       <p>
         These files are re-generated on the 1st of every month.
@@ -19,7 +16,7 @@
     </div>
 
     <% ViewModels::ApiTechDocs.download_file_types(@combined_titles.first).each do |file_type| %>
-      <% endpoints = @combined_titles.map { |title| [title.capitalize, "/api/files/#{title}/#{file_type}"] } %>
+      <% endpoints = @combined_titles.map { |title| [@certificate_names[title], "/api/files/#{title}/#{file_type}"] } %>
       <% example_title = @combined_titles.first %>
       <% example_path = "/api/files/#{example_title}/#{file_type}" %>
 

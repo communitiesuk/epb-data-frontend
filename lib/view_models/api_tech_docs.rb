@@ -14,6 +14,13 @@ module ViewModels
     end
 
     SEARCH_TYPES = %w[domestic non-domestic display].freeze
+    CERTIFICATE_NAMES = {
+      "domestic" => "Domestic EPC",
+      "non-domestic" => "Non-domestic EPC",
+      "display" => "Display Energy Certificate",
+      "non-domestic-recommendations" => "Non-domestic EPC Recommendations",
+      "display-recommendations" => "DEC Recommendation Report",
+    }
 
     # Download titles that share near-identical endpoints are documented together on a single
     # page per group, keyed by the canonical URL slug used for that page.

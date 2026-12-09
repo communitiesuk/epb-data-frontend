@@ -368,7 +368,7 @@ cy:
     search_certificates:
       title: "Search certificates"
     deltas:
-      title: "Search for certificates that have changed"
+      title: "Search for certificates that have been updated"
     download_files:
       title: "Download %{assessment_type} files"
 

@@ -6,21 +6,20 @@
     <h1 class="govuk-heading-l"><%= t('api-technical-documentation.search_certificates.title') %></h1>
 
     <p>
-      There are three search endpoints: one each for domestic, non-domestic and display certificates.
+      There are three search endpoints: one each for domestic EPCs, non-domestic EPCs and Display Energy Certificates.
       You can search each of these using either or both of the location or date parameters.
       All parameters are optional, but you must include at least one.
-      Below are the three endpoints, followed by details of each parameter you can use.
     </p>
 
     <% @search_types.each do |type| %>
       <div class="govuk-!-margin-bottom-7" id="<%= type %>">
-        <h2 class="govuk-heading-m"><%= ViewModels::ApiTechDocs.title_label(type).capitalize %> search endpoint</h2>
+        <h2 class="govuk-heading-m"><%= @certificate_names[type] %> search endpoint</h2>
 
         <h3 class="govuk-heading-s">Method</h3>
         <pre><code>GET /api/<%= type %>/search</code></pre>
 
         <h3 class="govuk-heading-s">Response</h3>
-        <p>If the request is successful, the response body is json with a status code of 200: </p>
+        <p>If the request is successful, the response body is JSON with a status code of 200: </p>
         <pre><code class="javascript"><%= ViewModels::ApiTechDocs.search_response(type) %></code></pre>
 
         <h3 class="govuk-heading-s">Example</h3>
@@ -33,13 +32,12 @@
 
       <p>If the request is not successful, an HTTP error code will be returned:</p>
       <ul>
-        <li>400 – one or more of the required parameters was missing or one of the parameters was not in the right format.  The response body will include a json error message that explains the specific error.</li>
+        <li>400 – one or more of the required parameters was missing or one of the parameters was not in the right format.  The response body will include a JSON error message that explains the specific error.</li>
         <li>404 – no certificates exist that match the parameters of the query </li>
       </ul>
     </div>
 
     <p>
-      The same parameters work for all three certificate types. Only the endpoint path and the response data differ between them.
       If a search returns more than 5000 results, the response is split into pages. Use current_page and page_size to move through the pages.
     </p>
 

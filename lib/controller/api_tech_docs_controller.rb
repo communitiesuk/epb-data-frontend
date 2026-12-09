@@ -24,6 +24,7 @@ module Controller
     get "/api-technical-documentation/search-certificates" do
       set_headers
       @search_types = ViewModels::ApiTechDocs::SEARCH_TYPES
+      @certificate_names = ViewModels::ApiTechDocs::CERTIFICATE_NAMES
       @page_title = "#{t('api-technical-documentation.search_certificates.title')} – #{t('layout.body.govuk')}"
 
       erb :'api_tech_docs/search_certificates'
@@ -33,7 +34,7 @@ module Controller
       redirect "/api-technical-documentation/search-certificates##{params['type']}", 301
     end
 
-    get "/api-technical-documentation/search-certificates-changed" do
+    get "/api-technical-documentation/search-updated-certificates" do
       set_headers
       @page_title = "#{t('api-technical-documentation.deltas.title')} – #{t('layout.body.govuk')}"
 
@@ -41,12 +42,13 @@ module Controller
     end
 
     get "/api-technical-documentation/deltas" do
-      redirect "/api-technical-documentation/search-certificates-changed", 301
+      redirect "/api-technical-documentation/search-updated-certificates", 301
     end
 
     get "/api-technical-documentation/download/domestic" do
       set_headers
       @combined_titles = ViewModels::ApiTechDocs.download_group_titles("domestic")
+      @certificate_names = ViewModels::ApiTechDocs::CERTIFICATE_NAMES
       @title_label = "domestic, non-domestic and display"
       @page_title = "#{t('api-technical-documentation.download_files.title', assessment_type: @title_label)} – #{t('layout.body.govuk')}"
 
@@ -64,6 +66,7 @@ module Controller
     get "/api-technical-documentation/download/non-domestic-recommendations" do
       set_headers
       @combined_titles = ViewModels::ApiTechDocs.download_group_titles("non-domestic-recommendations")
+      @certificate_names = ViewModels::ApiTechDocs::CERTIFICATE_NAMES
       @title_label = "non-domestic and display recommendations"
       @page_title = "#{t('api-technical-documentation.download_files.title', assessment_type: @title_label)} – #{t('layout.body.govuk')}"
 

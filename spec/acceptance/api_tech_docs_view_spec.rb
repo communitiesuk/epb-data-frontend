@@ -43,7 +43,7 @@ describe "Acceptance::ApiTechnicalDocumentation", type: :feature do
 
       it "has the correct content for rate limiting section" do
         expect(response.body).to have_css("h2", text: "Rate limiting")
-        expect(response.body).to have_css("p", text: "If you continually hit this rate limit, contact us to discuss your application design and whether it’s appropriate to raise your rate limit.")
+        expect(response.body).to have_css("p", text: "If you reach this limit, you’ll get a response with an HTTP status of 429")
       end
 
       it "has the expected navigation links" do
@@ -218,14 +218,14 @@ describe "Acceptance::ApiTechnicalDocumentation", type: :feature do
     end
 
     context "when requesting the deltas page" do
-      let(:response) { get "#{base_url}#{path}/search-certificates-changed" }
+      let(:response) { get "#{base_url}#{path}/search-updated-certificates" }
 
       it "returns status 200" do
         expect(response.status).to eq(200)
       end
 
       it "displays the download link header" do
-        expect(response.body).to have_css("h1", text: "Search for certificates that have changed")
+        expect(response.body).to have_css("h1", text: "Search for certificates that have been updated")
       end
     end
 
