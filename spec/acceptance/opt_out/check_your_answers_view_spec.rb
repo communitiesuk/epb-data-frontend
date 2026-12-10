@@ -33,6 +33,8 @@ describe "Controller::OptOutController", type: :feature do
         expect(last_response.body).to have_css("h1", text: "Check your answers before submitting your request")
       end
 
+      include_examples "opt-out layout"
+
       it "does not show a back link" do
         expect(last_response.body).to have_no_link("Back")
       end

@@ -5,18 +5,22 @@ describe "Controller::OptOutController", type: :feature do
 
   describe "GET /opt-out/incorrect-epc" do
     context "when there is session data" do
-      let(:response) { get "/opt-out/incorrect-epc", {}, { "rack.session" => { opt_out_incorrect_epc: true } } }
+      before do
+        get "/opt-out/incorrect-epc", {}, { "rack.session" => { opt_out_incorrect_epc: true } }
+      end
 
       it "returns status 200" do
-        expect(response.status).to eq 200
+        expect(last_response.status).to eq 200
       end
 
       it "contains the correct h1 header" do
-        expect(response.body).to have_css "h1", text: "What to do if your EPC is incorrect"
+        expect(last_response.body).to have_css "h1", text: "What to do if your EPC is incorrect"
       end
 
+      include_examples "opt-out layout"
+
       it "shows a back link and redirects to previous page" do
-        expect(response.body).to have_link "Back", href: "/opt-out/reason"
+        expect(last_response.body).to have_link "Back", href: "/opt-out/reason"
       end
     end
 

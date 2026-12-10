@@ -1,16 +1,16 @@
-@use "./node_modules/govuk-frontend/dist/govuk/index" as * with (
+@use "govuk-frontend/dist/govuk/index" as * with (
   $govuk-global-styles: true,
   $govuk-assets-path: ''
 );
-@import "./assets/components/analytics";
-@import "./assets/components/print";
-@import "./assets/components/toggle-to-welsh";
-@import "./node_modules/accessible-autocomplete/dist/accessible-autocomplete.min";
-@import "./assets/components/top-right-nav-link";
-@import "./assets/components/test-banner";
-@import "./assets/components/api-docs";
-@import "./assets/components/download-icon";
-@import "./assets/components/autocomplete-tags";
-@import "./assets/components/scrollable";
-@import "./assets/components/epb-copy-button";
-@import "./assets/components/overrides";
+@use "@govuk-one-login/service-header/dist/styles/service-header";
+@use "./assets/components/analytics";
+@use "./assets/components/print";
+@use "./assets/components/toggle-to-welsh";
+@use "./node_modules/accessible-autocomplete/dist/accessible-autocomplete.min";
+@use "./assets/components/test-banner";
+@use "./assets/components/api-docs";
+@use "./assets/components/download-icon";
+@use "./assets/components/autocomplete-tags";
+@use "./assets/components/scrollable";
+@use "./assets/components/epb-copy-button";
+@use "./assets/components/overrides";

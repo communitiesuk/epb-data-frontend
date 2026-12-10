@@ -17,7 +17,7 @@ describe Gateway::UserCredentialsGateway do
   let(:bearer) { "abcdefghijklmnopqrstuv" }
   let(:table_name_v2) { ENV.fetch("EPB_DATA_USER_CREDENTIAL_V2_TABLE_NAME", "test_users_table_v2") }
   let(:encrypted_email) { "encrypted-email" }
-  let(:created_at) { "2026-07-26 11:45:30 UTC" }
+  let(:created_at) { "2026-07-26T11:45:30Z" }
 
   let(:profile_response) do
     {
@@ -75,6 +75,7 @@ describe Gateway::UserCredentialsGateway do
             "CreatedAt" => { s: created_at },
             "EmailAddress" => { s: encrypted_email },
             "OptOut" => { bool: false },
+            "LastSignedInAt" => { s: created_at },
           } },
         })
 
@@ -86,6 +87,7 @@ describe Gateway::UserCredentialsGateway do
           "GSI1_PK" => { s: "TOKEN##{bearer}" },
           "Attributes" => { m: {
             "CreatedAt" => { s: created_at },
+            "LastUsedAt" => { s: "" },
           } },
         })
       end
@@ -131,6 +133,39 @@ describe Gateway::UserCredentialsGateway do
             "CreatedAt" => { s: created_at },
             "EmailAddress" => { s: encrypted_email },
             "OptOut" => { bool: false },
+            "LastSignedInAt" => { s: Time.now.iso8601 },
+          } },
+        })
+      end
+    end
+
+    context "with a created at date that is not ISO8601" do
+      before do
+        dynamo_db_client.stub_responses(:get_item, [
+          {
+            item: profile_response.merge(
+              "Attributes" => {
+                "CreatedAt" => Time.parse(created_at).to_s,
+              },
+            ),
+          },
+        ])
+      end
+
+      it "upgrades the created at timestamp if not in an iso format" do
+        gateway.update_user_email(user_id: user_id, email: email)
+
+        put_requests = dynamo_db_client.api_requests.select { |req| req[:operation_name] == :put_item }
+
+        expect(put_requests[0][:params][:item]).to eq({
+          "UserId" => { s: user_id },
+          "Type" => { s: "PROFILE" },
+          "GSI1_PK" => { s: "ONELOGIN##{sub_id}" },
+          "Attributes" => { m: {
+            "CreatedAt" => { s: created_at },
+            "EmailAddress" => { s: encrypted_email },
+            "OptOut" => { bool: false },
+            "LastSignedInAt" => { s: Time.now.iso8601 },
           } },
         })
       end
@@ -233,9 +268,7 @@ describe Gateway::UserCredentialsGateway do
       end
 
       it "raises Errors::BearerTokenMissing if the token is missing" do
-        expect {
-          gateway.get_user_tokens(user_id)
-        }.to raise_error(Errors::BearerTokenMissing)
+        expect(gateway.get_user_tokens(user_id)).to eq []
       end
     end
   end
@@ -248,22 +281,35 @@ describe Gateway::UserCredentialsGateway do
       allow(SecureRandom).to receive(:alphanumeric).with(22).and_return(bearer)
     end
 
-    it "adds a new bearer token row and returns the token" do
-      result = gateway.add_bearer_token(user_id: user_id)
-      expect(result).to eq(bearer)
+    it "adds a new bearer token row" do
+      gateway.add_bearer_token(user_id:)
 
-      put_requests = dynamo_db_client.api_requests.select { |req| req[:operation_name] == :put_item }
-      expect(put_requests.count).to eq(1)
+      expect(dynamo_db_client.api_requests.pluck(:operation_name, :params)).to include(
+        [:transact_write_items,
+         { transact_items:
+           [{ condition_check:
+              { table_name: "test_users_v2_table",
+                key: { "UserId" => { m: { "user_id" => { s: user_id } } }, "Type" => { s: "PROFILE" } },
+                condition_expression: "attribute_exists(UserId)" } },
+            { put:
+              { table_name: "test_users_v2_table",
+                item:
+                { "UserId" => { m: { "user_id" => { s: user_id } } },
+                  "Type" => { s: "TOKEN##{bearer}" },
+                  "GSI1_PK" => { s: "TOKEN##{bearer}" },
+                  "Attributes" => { m: { "CreatedAt" => { s: frozen_time.iso8601 }, "LastUsedAt" => { s: "" } } } } } }],
+           client_request_token: a_kind_of(String) }],
+      )
+    end
 
-      expect(put_requests[0][:params][:table_name]).to eq(table_name_v2)
-      expect(put_requests[0][:params][:item]).to eq({
-        "UserId" => { s: user_id },
-        "Type" => { s: "TOKEN##{bearer}" },
-        "GSI1_PK" => { s: "TOKEN##{bearer}" },
-        "Attributes" => { m: {
-          "CreatedAt" => { s: created_at },
-        } },
-      })
+    context "when the user profile is missing" do
+      it "raises a user missing error" do
+        dynamo_db_client.stub_responses(:transact_write_items, "TransactionCanceledException")
+
+        expect {
+          gateway.add_bearer_token(user_id:)
+        }.to raise_error Errors::UserMissing
+      end
     end
   end
 

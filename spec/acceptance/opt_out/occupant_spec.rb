@@ -17,6 +17,8 @@ describe "Controller::OptOutController", type: :feature do
         expect(last_response.body).to have_css "h1", text: "Do you live in the property that you want to opt-out?"
       end
 
+      include_examples "opt-out layout"
+
       it "has the correct content for yes I live in the property radio button" do
         expect(last_response.body).to have_field "Yes", type: "radio", name: "occupant", with: "yes"
       end

@@ -13,8 +13,7 @@ module Gateway
     def insert_user(one_login_sub:, email:)
       user_id = SecureRandom.uuid
       encrypted_email = @kms_gateway.encrypt(email)
-      bearer_token = SecureRandom.alphanumeric(22)
-      created_at = Time.now.to_s
+      created_at = Time.now.iso8601
 
       profile_row = {
         "UserId" => user_id,
@@ -24,15 +23,7 @@ module Gateway
           "CreatedAt" => created_at,
           "EmailAddress" => encrypted_email,
           "OptOut" => false,
-        },
-      }
-
-      bearer_row = {
-        "UserId" => user_id,
-        "Type" => "TOKEN##{bearer_token}",
-        "GSI1_PK" => "TOKEN##{bearer_token}",
-        "Attributes" => {
-          "CreatedAt" => created_at,
+          "LastSignedInAt" => created_at,
         },
       }
 
@@ -46,7 +37,7 @@ module Gateway
         {
           put: {
             table_name: @table_v2.name,
-            item: bearer_row,
+            item: new_bearer_row(user_id),
           },
         },
       ]
@@ -63,8 +54,10 @@ module Gateway
       raise Errors::UserMissing unless user
 
       encrypted_email = @kms_gateway.encrypt(email)
+      user["Attributes"].merge!("CreatedAt" => Time.parse(user["Attributes"]["CreatedAt"]).iso8601) if user["Attributes"]["CreatedAt"]
       user["Attributes"].merge!("EmailAddress" => encrypted_email)
-      user["Attributes"].merge!("OptOut" => false) if user["Attributes"].fetch("OptOut", nil).nil?
+      user["Attributes"].merge!("OptOut" => false) if user["Attributes"]["OptOut"].nil?
+      user["Attributes"].merge!("LastSignedInAt" => Time.now.iso8601)
 
       @table_v2.put_item(
         item: user,
@@ -73,7 +66,7 @@ module Gateway
 
     def get_user(one_login_sub)
       params = {
-        index_name: "GSI1_PK_Index",
+        index_name: "GSI1_PK_Index_All",
         key_condition_expression: "GSI1_PK = :sub",
         expression_attribute_values: { ":sub" => "ONELOGIN##{one_login_sub}" },
       }
@@ -94,29 +87,32 @@ module Gateway
           ":sk" => "TOKEN",
         },
       )
-      raise Errors::BearerTokenMissing unless response.items.any?
-
       response.items.map { |row| row["Type"].delete_prefix("TOKEN#") }
     end
 
-    def add_bearer_token(user_id:)
-      created_at = Time.now.to_s
-      bearer_token = SecureRandom.alphanumeric(22)
-
-      bearer_row = {
-        "UserId" => user_id,
-        "Type" => "TOKEN##{bearer_token}",
-        "GSI1_PK" => "TOKEN##{bearer_token}",
-        "Attributes" => {
-          "CreatedAt" => created_at,
-        },
-      }
-
-      @table_v2.put_item(
-        item: bearer_row,
+    def add_bearer_token(user_id)
+      @table_v2.client.transact_write_items(
+        transact_items: [
+          {
+            condition_check: {
+              table_name: @table_v2.name,
+              key: {
+                "UserId" => user_id,
+                "Type" => "PROFILE",
+              },
+              condition_expression: "attribute_exists(UserId)",
+            },
+          },
+          {
+            put: {
+              table_name: @table_v2.name,
+              item: new_bearer_row(user_id),
+            },
+          },
+        ],
       )
-
-      bearer_token
+    rescue Aws::DynamoDB::Errors::TransactionCanceledException
+      raise Errors::UserMissing
     end
 
     def delete_bearer_token(user_id:, bearer_token:)
@@ -209,6 +205,22 @@ module Gateway
       else
         Aws::DynamoDB::Client.new(stub_responses: true)
       end
+    end
+
+    def new_bearer_row(user_id)
+      bearer_token = SecureRandom.alphanumeric(22)
+
+      {
+        "UserId" => user_id,
+        "Type" => "TOKEN##{bearer_token}",
+        "GSI1_PK" => "TOKEN##{bearer_token}",
+        "Attributes" => {
+          "CreatedAt" => Time.now.iso8601,
+          # An empty string means the token is unused
+          # nil means last use is unknown and is the case for tokens created before LastUsedAt was added
+          "LastUsedAt" => "",
+        },
+      }
     end
   end
 end

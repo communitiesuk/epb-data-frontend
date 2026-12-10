@@ -17,6 +17,8 @@ describe "Controller::OptOutController", type: :feature do
         expect(last_response.body).to have_css "h1", text: "Why would you like to opt out your EPC?"
       end
 
+      include_examples "opt-out layout"
+
       it "has the correct content for incorrect epc radio button" do
         expect(last_response.body).to have_field "My EPC is incorrect", type: "radio", with: "epc_incorrect", name: "reason"
       end

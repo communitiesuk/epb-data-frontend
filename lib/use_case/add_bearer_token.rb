@@ -5,13 +5,7 @@ module UseCase
     end
 
     def execute(user_id:)
-      raise Errors::UserMissing if user_id.nil?
-
-      begin
-        tokens = @user_credentials_gateway.get_user_tokens(user_id)
-      rescue Errors::BearerTokenMissing
-        tokens = []
-      end
+      tokens = @user_credentials_gateway.get_user_tokens(user_id)
 
       if tokens.count >= 2
         raise Errors::BearerTokenLimitExceeded, "Users cannot have more than 2 bearer tokens"
