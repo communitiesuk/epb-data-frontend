@@ -4,10 +4,13 @@
   </div>
   <div class="govuk-grid-column-two-thirds">
     <div class="govuk-!-margin-bottom-7">
-      <h1 class="govuk-heading-l">Fetch EPC codes</h1>
+      <h1 class="govuk-heading-l">Fetch the list of data keys which return codes as values</h1>
 
       <p>
-        Fetch a list of codes currently available from which you can query for more info
+        Many certificate fields contain codes rather than the full descriptive text. Fetch a list of fields for which we currently provide values.
+      </p>
+      <p>
+        If this list does not contain the field you are looking for, you can find more information <a href="https://github.com/communitiesuk/epb-register-api/tree/main/api/schemas/xml">here</a> in the XSD files for the original data.
       </p>
     </div>
 
@@ -21,7 +24,7 @@
       <h2 class="govuk-heading-m">Response</h2>
 
       <p>
-        If the request is successful, the response body is json with a status code of 200:
+        If the request is successful, the response body is JSON with a status code of 200:
       </p>
       <pre><code class="javascript"><%=  ViewModels::ApiTechDocs.codes_response %></code></pre>
     </div>
@@ -30,7 +33,7 @@
       <h2 class="govuk-heading-m">Example</h2>
 
       <p>
-        If the request is successful, the response body is json with a status code of 200:
+        If the request is successful, the response body is JSON with a status code of 200:
       </p>
       <pre><code class="javascript"><%= ViewModels::ApiTechDocs.curl_example "/api/codes" %></code></pre>
     </div>
