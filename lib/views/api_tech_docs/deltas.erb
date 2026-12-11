@@ -7,12 +7,14 @@
       <h1 class="govuk-heading-l"><%= t('api-technical-documentation.deltas.title') %></h1>
 
       <p>
-      Search for certificates that have been updated within a specific date range.
+        Search for certificates that have been updated within a specific date range. The date range is inclusive
+        of both the start and end of the specified range, so to fetch all events from a particular day you can set
+        the date_start and date_end to the same day.
       </p>
       <p>Updates to energy certificates are reported for the following events:</p>
       <ul>
           <li><b>removed</b> - An energy certificate that is no longer published</li>
-          <li><b>address_id_updated</b> - An energy certificate whose associated UPRN has been updated</li>
+          <li><b>uprn_updated</b> - An energy certificate whose associated UPRN has been updated</li>
         </ul>
     </div>
 
@@ -29,10 +31,10 @@
     <div class="govuk-!-margin-bottom-7">
       <h3 class="govuk-heading-s">date_start (required)   </h3>
 
-      <p>Start date of the date range to retrieve, in the format YYY-MM-DD.  </p>
+      <p>Start date of the date range to retrieve, in the format YYY-MM-DD.</p>
 
       <p>For example: </p>
-      <pre><code>?date_start=2020-11-06</code></pre>
+      <pre><code>?date_start=2026-11-16</code></pre>
     </div>
 
     <div class="govuk-!-margin-bottom-7">
@@ -40,14 +42,15 @@
 
       <p>End date of the date range to retrieve, in the format YYY-MM-DD.  </p>
       <p>For example: </p>
-      <pre><code>?date_end=2020-11-06</code></pre>
+      <pre><code>?date_end=2026-11-17</code></pre>
     </div>
 
     <div class="govuk-!-margin-bottom-7">
       <h2 class="govuk-heading-m">Response</h2>
 
       <p>
-        If the request is successful, the response body is JSON with a status code of 200:
+        If the request is successful and there are updates within the specified date range, the response
+        will have a status code of 200 and a JSON response body with details of the updates.
       </p>
       <pre><code class="javascript"><%=  ViewModels::ApiTechDocs.delta_response %></code></pre>
     </div>
@@ -57,15 +60,18 @@
 
       <p>If the request is not successful, an HTTP error code will be returned:</p>
       <ul>
-        <li>400 – one or more of the required parameters was missing or one of the parameters was not in the right format.  The response body will include a JSON error message that explains the specific error.</li>
-        <li>404 – no certificate changes found that match the parameters of the query </li>
+        <li>400 – one or more of the required parameters was missing or one of the parameters was not in the right format.
+          The response body will include a JSON error message that explains the specific error.</li>
+        <li>404 – the request was well-formed, but there are no updates within the specified date range to return.
+          The response body will include the error message "No audit logs could be found for that query".
+        </li>
       </ul>
     </div>
 
     <div class="govuk-!-margin-bottom-7">
       <h2 class="govuk-heading-m">Example</h2>
 
-      <pre><code class="javascript"><%= ViewModels::ApiTechDocs.curl_example "/api/deltas?date_start=2021-07-10&date_end=2021-08-10" %></code></pre>
+      <pre><code class="javascript"><%= ViewModels::ApiTechDocs.curl_example "/api/deltas?date_start=2026-11-16&date_end=2026-11-17" %></code></pre>
     </div>
   </div>
 </div>

@@ -65,7 +65,7 @@ module ViewModels
                   },
         {
                     "certificateNumber": "0000-0000-0000-0002-1112",
-                    "eventType": "address_id_updated",
+                    "eventType": "uprn_updated",
                     "timestamp": "2025-02-18T16:26:08.535Z"
                   }
                 ]
