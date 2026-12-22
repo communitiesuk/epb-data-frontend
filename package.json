@@ -33,8 +33,8 @@
   },
   "overrides": {
     "jsdom": "31.0.1",
-    "cross-spawn": "7.1.2",
     "glob": "14.0.7",
-    "minimatch": "11.0.10"
+    "minimatch": "11.0.10",
+    "parse5": "8.1.1"
   }
 }
