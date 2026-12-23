@@ -60,6 +60,7 @@ ENV["GTM_PROPERTY_FINDING"] = "G-H8EVD5HY3G"
 one_login_signin_url = ENV['STAGE'] == 'production' ? "https://signin.account.gov.uk" : "https://signin.integration.account.gov.uk"
 
 csp_options = {
+  base_uri: "'none'",
   script_src: "'nonce-#{ENV['SCRIPT_NONCE']}'",
   style_src: "'nonce-#{ENV['SCRIPT_NONCE']}' 'self'",
   img_src: "'self' data:",
