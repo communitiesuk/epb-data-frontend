@@ -2,6 +2,13 @@
 
 require "fileutils"
 require "sass-embedded"
+require "open3"
+
+def public_target(default)
+  return default unless ENV["ASSETS_VERSION"]
+
+  default.gsub "/public", "/public/static/#{ENV['ASSETS_VERSION']}"
+end
 
 def build_sass(source, destination)
   result = Sass.compile(
@@ -17,15 +24,26 @@ def build_sass(source, destination)
   File.write("#{destination}.map", result.source_map)
 end
 
+def build_js(source)
+  output_directory = public_target("./public/javascript")
+  output = File.basename(source)
+
+  if source.match?(/min\.[mc]?js$/)
+    FileUtils.copy(source, output_directory)
+  else
+    _, stderr, status = Open3.capture3(
+      "node_modules/.bin/terser",
+      source,
+      "--source-map", "url=#{output}.map,includeSources=true",
+      "-o", File.join(output_directory, output)
+    )
+    raise stderr unless status.success?
+  end
+end
+
 assets_version_file = File.join(__dir__, "../ASSETS_VERSION")
 if ENV["ASSETS_VERSION"].nil? && File.exist?(assets_version_file)
   ENV["ASSETS_VERSION"] = File.read(assets_version_file).chomp
-end
-
-def public_target(default)
-  return default unless ENV["ASSETS_VERSION"]
-
-  default.gsub "/public", "/public/static/#{ENV['ASSETS_VERSION']}"
 end
 
 Dir.glob("./public/*").each { FileUtils.rm_rf(it) }
@@ -54,13 +72,13 @@ FileUtils.copy(
   [
     "./node_modules/govuk-frontend/dist/govuk/govuk-frontend.min.js",
     "./node_modules/govuk-frontend/dist/govuk/govuk-frontend.min.js.map",
-    "./node_modules/@govuk-one-login/service-header/dist/scripts/init-service-header.js",
   ],
   public_target("./public/javascript"),
 )
 
 puts "Copying javascript"
-Dir.glob("./assets/javascript/*.{js,mjs}").each { FileUtils.cp(it, public_target("./public/javascript")) }
+build_js("./node_modules/@govuk-one-login/service-header/dist/scripts/init-service-header.js")
+Dir.glob("./assets/javascript/*.{js,mjs}").each { build_js(it) }
 
 puts "Copying robots.txt"
 FileUtils.copy_entry "./assets/robots.txt", "./public/robots.txt"
