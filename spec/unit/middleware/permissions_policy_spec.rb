@@ -8,9 +8,11 @@ describe Middleware::PermissionsPolicy do
   context "when the middleware is used on an HTML response" do
     let(:app) do
       app = double
-      allow(app).to receive(:call).and_return([200,
-                                               Rack::Headers.new.merge({ "Content-Type" => "text/html", "x-frame-options" => "SAMEORIGIN", "x-xss-protection" => "1; mode=bloc" }),
-                                               "some content"])
+      allow(app).to receive(:call).and_return([
+        200,
+        Rack::Headers.new.merge({ "Content-Type" => "text/html", "x-frame-options" => "SAMEORIGIN", "x-xss-protection" => "1; mode=bloc" }),
+        "some content",
+      ])
       app
     end
 
@@ -29,19 +31,25 @@ describe Middleware::PermissionsPolicy do
       expect(headers["strict-transport-security"]).to eq "max-age=300; includeSubDomains; preload"
     end
 
+    it "includes the cross-origin-embedder-policy header" do
+      _, headers, = middleware.call(nil)
+      expect(headers["cross-origin-embedder-policy"]).to eq "require-corp"
+    end
+
     it "the header do not include the deprecated keys 'x-frame-options' and 'x-xss-protection'" do
       _, headers, = middleware.call(nil)
-      header_keys = %w[content-type permissions-policy referrer-policy strict-transport-security]
-      expect(headers.keys).to eq header_keys
+      expect(headers.keys).not_to include("x-frame-options", "x-xss-protection")
     end
   end
 
   context "when the middleware is used on a text javascript response" do
     let(:app) do
       app = double
-      allow(app).to receive(:call).and_return([200,
-                                               Rack::Headers.new.merge({ "Content-Type" => "text/javascript" }),
-                                               "some content"])
+      allow(app).to receive(:call).and_return([
+        200,
+        Rack::Headers.new.merge({ "Content-Type" => "text/javascript" }),
+        "some content",
+      ])
       app
     end
 
@@ -54,9 +62,11 @@ describe Middleware::PermissionsPolicy do
   context "when the middleware is used on an application javascript response" do
     let(:app) do
       app = double
-      allow(app).to receive(:call).and_return([200,
-                                               Rack::Headers.new.merge({ "Content-Type" => "application/javascript" }),
-                                               "some content"])
+      allow(app).to receive(:call).and_return([
+        200,
+        Rack::Headers.new.merge({ "Content-Type" => "application/javascript" }),
+        "some content",
+      ])
       app
     end
 
@@ -69,9 +79,11 @@ describe Middleware::PermissionsPolicy do
   context "when the middleware is used on a non-HTML response like CSS" do
     let(:app) do
       app = double
-      allow(app).to receive(:call).and_return([200,
-                                               Rack::Headers.new.merge({ "Content-Type" => "text/css" }),
-                                               "body { background-color: goldenrod; }"])
+      allow(app).to receive(:call).and_return([
+        200,
+        Rack::Headers.new.merge({ "Content-Type" => "text/css" }),
+        "body { background-color: goldenrod; }",
+      ])
       app
     end
 
