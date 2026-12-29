@@ -23,6 +23,7 @@ class FrontendService < Controller::BaseController
     use Rack::Protection::AuthenticityToken
   end
   use Rack::Protection::RemoteReferrer
+  use Controller::AccountController
   use Controller::CookieController
   use Controller::DataAccessController
   use Controller::PropertyTypeController

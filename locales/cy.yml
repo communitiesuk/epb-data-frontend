@@ -306,6 +306,7 @@ cy:
       button: "Delete account"
 
   account_details:
+    title: "Account details"
     bearer_token: "bearer token"
     copy: "Copy"
     copied: "Copied"
