@@ -3,13 +3,7 @@
 describe "Acceptance::ServiceUnavailable", type: :feature do
   include RSpecFrontendServiceMixin
 
-  let(:toggle_name) do
-    "ebp-data-frontend-maintenance-mode"
-  end
-
   context "when service unavailable is off" do
-    before { Helper::Toggles.set_feature(toggle_name, false) }
-
     let(:response) do
       get "/"
     end
@@ -20,8 +14,7 @@ describe "Acceptance::ServiceUnavailable", type: :feature do
   end
 
   context "when service unavailable is on" do
-    before { Helper::Toggles.set_feature(toggle_name, true) }
-    after { Helper::Toggles.set_feature(toggle_name, false) }
+    include_context "with feature flag", "ebp-data-frontend-maintenance-mode"
 
     context "when visiting the home page" do
       let(:response) do

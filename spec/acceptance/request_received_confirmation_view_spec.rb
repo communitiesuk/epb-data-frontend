@@ -163,16 +163,12 @@ describe "Controller:FilterPropertiesController", type: :feature do
     end
 
     context "when the toggle is enabled to show the counts" do
+      include_context "with feature flag", "data-front-end-show-counts"
       before do
-        Helper::Toggles.set_feature("data-front-end-show-counts", true)
         header "Referer", "#{origin}/filter-properties"
         get "#{origin}/request-received-confirmation?property_type=domestic&#{valid_dates}&#{valid_eff_rating}",
             {},
             { "rack.session" => { email_address: "email@example.com", download_count: 123_456 } }
-      end
-
-      after do
-        Helper::Toggles.set_feature("data-front-end-show-counts", false)
       end
 
       it "adds commas to the displayed number" do

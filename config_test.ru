@@ -39,7 +39,6 @@ WebMock.stub_request(:post, "https://api.notifications.service.gov.uk/v2/notific
                   }.to_json,
                   headers: {})
 
-TogglesStub.enable
 OauthStub.token
 
 default_end_date = Date.new(Date.today.year.to_i, Date::MONTHNAMES.index((Date.today << 1).strftime("%B")) || 0, -1).to_s
@@ -156,6 +155,7 @@ ENV["SCRIPT_NONCE"] = SecureRandom.random_number(16**10).to_s(16).rjust(10, "0")
 ENV["STAGE"] = "test"
 ENV["APP_ENV"] = "test"
 ENV["EPB_UNLEASH_URI"] = "https://test-toggle-server/api"
+ENV["UNLEASH_BOOTSTRAP_FILE"] = "./spec/fixtures/unleash/bootstrap.json"
 ENV["SEND_DOWNLOAD_TOPIC_ARN"] = "arn:aws:sns:us-east-1:123456789012:testTopic"
 AUTH_URL = "http://test-auth-server.gov.uk"
 ENV["EPB_AUTH_CLIENT_ID"] = "test.id"

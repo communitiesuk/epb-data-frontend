@@ -43,6 +43,7 @@ ENV["EPB_DATA_WAREHOUSE_API_URL"] = "http://epb-data-warehouse-api"
 ENV["APP_ENV"] = "test"
 ENV["STAGE"] = "test"
 ENV["EPB_UNLEASH_URI"] = "https://test-toggle-server/api"
+ENV["UNLEASH_BOOTSTRAP_FILE"] = "./spec/fixtures/unleash/bootstrap.json"
 ENV["AWS_ACCESS_KEY_ID"] = "test.aws.id"
 ENV["AWS_SECRET_ACCESS_KEY"] = "test.aws.secret"
 ENV["AWS_REGION"] = "eu-west-2"
@@ -77,21 +78,9 @@ class TestLoader
     @loader.push_dir("#{__dir__}/../spec/test_doubles/")
     @loader.setup
   end
-
-  def self.override(path)
-    load path
-  end
 end
 
 TestLoader.setup
-
-def loader_enable_override(name)
-  TestLoader.override "overrides/#{name}.rb"
-end
-
-def loader_enable_original(lib_name)
-  TestLoader.override "#{__dir__}/../lib/#{lib_name}.rb"
-end
 
 def get_task(name)
   rake = Rake::Application.new
@@ -99,8 +88,6 @@ def get_task(name)
   rake.load_rakefile
   rake.tasks.find { |task| task.to_s == name }
 end
-
-loader_enable_override "helper/toggles"
 
 def save_response_to_file(file:, content:)
   File.write("#{file}.html", content)
