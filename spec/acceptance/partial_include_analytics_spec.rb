@@ -3,10 +3,6 @@
 describe "Partial include analytics", type: :feature do
   include RSpecFrontendServiceMixin
 
-  before do
-    allow(CGI).to receive(:h).and_return("123456")
-  end
-
   context "when the cookie_consent cookie is null" do
     before do
       get "/"
