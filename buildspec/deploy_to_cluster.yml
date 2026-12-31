@@ -11,7 +11,7 @@ phases:
     commands:
       - echo Build started on `date`
       - echo Building the Docker image...
-      - aws s3 cp ./public/static s3://$ASSET_BUCKET_NAME/static --recursive --profile this_profile
+      - aws s3 cp ./public/static s3://$ASSET_BUCKET_NAME/static --recursive --cache-control "public, max-age=31536000, immutable" --profile this_profile
       - docker load --input ebpr-data-frontend-image.tar
       - docker tag ebpr-data-frontend-image:latest $DOCKER_IMAGE_URI:latest
       - docker push $DOCKER_IMAGE_URI:latest
