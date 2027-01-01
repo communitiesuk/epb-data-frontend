@@ -74,7 +74,7 @@ GEM
       irb (~> 1.17)
       reline (>= 0.3.8)
     diff-lcs (1.6.2)
-    domain_name (0.7.20261117)
+    domain_name (0.7.20261223)
     drb (2.3.2)
     epb-auth-tools (1.2.1)
       jwt (~> 3.2.0)
@@ -366,7 +366,7 @@ GEM
       ffi (~> 1.17.2)
     yggdrasil-engine (1.3.3-x86_64-linux-musl)
       ffi (~> 1.17.2)
-    zeitwerk (2.8.3)
+    zeitwerk (2.8.4)
 
 PLATFORMS
   aarch64-linux
@@ -415,7 +415,7 @@ DEPENDENCIES
   unleash (~> 6.7.1)
   webdrivers (~> 5.2.0)
   webmock (~> 5.1)
-  zeitwerk (~> 2.8.3)
+  zeitwerk (~> 2.8.4)
 
 RUBY VERSION
   ruby 4.0.10
