@@ -29,7 +29,7 @@ gem "sentry-ruby", "~> 7.3"
 gem "sinatra", "~> 4.2"
 gem "sinatra-contrib"
 gem "unleash", "~> 6.7.1"
-gem "zeitwerk", "~> 2.8.3"
+gem "zeitwerk", "~> 2.8.4"
 
 group :test do
   gem "capybara", "~> 3.40"
